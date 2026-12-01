@@ -123,6 +123,15 @@ Persistence keys (IndexedDB via idb-keyval):
 | M5 | PNG export (selectable resolution), PDF report |
 | M6 | Design pass, shortcuts, touch, performance, example project, README with screenshots, deploy config |
 
+## Status / notes after v1
+
+* Performance: `frameloop="demand"`, memoised object views, plain 1px edges for
+  unselected objects (fat outlines only when selected/hovered), heatmap in a
+  worker with latest-request-wins. ~300 objects stay interactive.
+* Example project: `src/model/example.ts` (generic models only).
+* The PDF uses jsPDF's built-in Helvetica (WinAnsi); text is sanitised by
+  `pdfSafe()`. Embedding a TTF would allow full Unicode later.
+
 ## Backlog (not built, but not blocked)
 
 Polygon floor plan, GLB venue import (Room union is open for both), cable/power/

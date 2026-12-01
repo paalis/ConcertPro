@@ -91,7 +91,7 @@ export function Gizmo() {
       object={target}
       mode={mode}
       space={mode === 'rotate' ? 'local' : 'world'}
-      size={0.85}
+      size={TOUCH ? 1.3 : 0.85}
       showX={axes.x}
       showY={axes.y}
       showZ={axes.z}
@@ -104,6 +104,8 @@ export function Gizmo() {
     />
   );
 }
+
+const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
 function normYaw(y: number): number {
   let v = ((y + 180) % 360 + 360) % 360 - 180;

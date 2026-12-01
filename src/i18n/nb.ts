@@ -47,6 +47,8 @@ export const nb = {
     heatmap: 'Heatmap',
     frame: 'Vis alt',
     grid: 'Rutenett',
+    leftPanel: 'Vis/skjul venstre panel',
+    rightPanel: 'Vis/skjul høyre panel',
   },
   views: {
     perspective: 'Perspektiv',
@@ -98,6 +100,12 @@ export const nb = {
     stage: 'Scene og rigg',
     audience: 'Publikum og lyttere',
     other: 'Annet',
+  },
+  viewport: {
+    emptyTitle: 'Tom scene',
+    emptyHint: 'Legg til scene, høyttalere og publikumsområder fra biblioteket, eller start fra eksempelprosjektet.',
+    openLibrary: 'Åpne biblioteket',
+    addStage: 'Legg til scene',
   },
   objects: {
     empty: 'Ingen objekter. Legg til fra Bibliotek-fanen.',

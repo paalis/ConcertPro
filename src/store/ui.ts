@@ -24,6 +24,9 @@ interface UiState {
   shortcutsOpen: boolean;
   toasts: Toast[];
   saveState: 'idle' | 'saving' | 'saved' | 'error';
+  leftOpen: boolean;
+  rightOpen: boolean;
+  togglePanel(side: 'left' | 'right'): void;
   setView(v: ViewMode): void;
   requestFrame(): void;
   setTransformMode(m: TransformMode): void;
@@ -51,6 +54,9 @@ export const useUi = create<UiState>()((set, get) => ({
   shortcutsOpen: false,
   toasts: [],
   saveState: 'idle',
+  leftOpen: true,
+  rightOpen: true,
+  togglePanel: (side) => (side === 'left' ? set({ leftOpen: !get().leftOpen }) : set({ rightOpen: !get().rightOpen })),
   setView: (view) => set({ view, frameRequest: get().frameRequest + 1 }),
   requestFrame: () => set({ frameRequest: get().frameRequest + 1 }),
   setTransformMode: (transformMode) => set({ transformMode }),

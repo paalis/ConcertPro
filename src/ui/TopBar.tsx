@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Cone, FileDown, FileJson, FileText, FileUp, Image, Keyboard, Layers, Magnet, Maximize, Move3d, Plus, Redo2, Rotate3d, Undo2, X } from 'lucide-react';
+import { PanelLeft, PanelRight, ChevronDown, Cone, FileDown, FileJson, FileText, FileUp, Image, Keyboard, Layers, Magnet, Maximize, Move3d, Plus, Redo2, Rotate3d, Undo2, X } from 'lucide-react';
 import { useT } from '../i18n';
 import { useProject } from '../store/project';
 import { useUi } from '../store/ui';
@@ -65,6 +65,12 @@ export function TopBar() {
         {saveState !== 'idle' && <span className={`ml-2 text-[11px] ${saveState === 'error' ? 'text-bad' : 'text-mute'}`}>{t.save[saveState]}</span>}
       </div>
 
+      <IconButton title={t.toolbar.leftPanel} onClick={() => useUi.getState().togglePanel('left')}>
+        <PanelLeft size={15} />
+      </IconButton>
+      <IconButton title={t.toolbar.rightPanel} onClick={() => useUi.getState().togglePanel('right')}>
+        <PanelRight size={15} />
+      </IconButton>
       <IconButton title={`${t.menu.shortcuts} (?)`} onClick={() => useUi.getState().setShortcutsOpen(true)}>
         <Keyboard size={15} />
       </IconButton>

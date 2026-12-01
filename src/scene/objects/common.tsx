@@ -1,5 +1,6 @@
 import { Edges } from '@react-three/drei';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { EdgesGeometry, type BufferGeometry, type LineSegments, type Mesh } from 'three';
 import type { SceneObject } from '../../model/schema';
 import { toEuler } from '../../geometry/orientation';
 import { C } from '../colors';
@@ -13,7 +14,30 @@ export interface ObjProps<T extends SceneObject = SceneObject> {
 
 /** Outline for selected / hovered meshes. Place inside a <mesh>. */
 export function Outline({ selected, hovered, color = C.cabinetEdge }: { selected: boolean; hovered: boolean; color?: string }) {
-  return <Edges threshold={20} color={selected ? C.selected : hovered ? C.hover : color} lineWidth={selected ? 2 : 1} />;
+  // Fat lines only for the highlighted state; plain 1px edges are much cheaper with many objects.
+  if (selected || hovered) return <Edges threshold={20} color={selected ? C.selected : C.hover} lineWidth={selected ? 2 : 1} />;
+  return <CheapEdges color={color} />;
+}
+
+const edgesCache = new WeakMap<BufferGeometry, EdgesGeometry>();
+function CheapEdges({ color }: { color: string }) {
+  const ref = useRef<LineSegments>(null);
+  useLayoutEffect(() => {
+    const seg = ref.current;
+    const parent = seg?.parent as Mesh | undefined;
+    if (!seg || !parent?.geometry) return;
+    let e = edgesCache.get(parent.geometry);
+    if (!e) {
+      e = new EdgesGeometry(parent.geometry, 20);
+      edgesCache.set(parent.geometry, e);
+    }
+    seg.geometry = e;
+  });
+  return (
+    <lineSegments ref={ref} raycast={() => null}>
+      <lineBasicMaterial color={color} />
+    </lineSegments>
+  );
 }
 
 /**
