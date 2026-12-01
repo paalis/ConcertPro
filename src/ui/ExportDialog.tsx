@@ -7,6 +7,7 @@ import { projectFileName } from '../store/session';
 import { captureApi, type CaptureView } from '../scene/captureApi';
 import { Checkbox, Modal, Row, Select } from './controls';
 import { downloadBlob } from './fileio';
+import { watermarkPng } from '../brand/logo';
 
 const RESOLUTIONS = [
   { value: '1920x1080', label: '1920 × 1080 (Full HD)' },
@@ -43,7 +44,8 @@ export function ExportDialog() {
           h = (c?.clientHeight ?? 720) * 2;
         } else [w, h] = res.split('x').map(Number) as [number, number];
         const cap = await captureApi.capture({ view: camView, width: w, height: h, transparent });
-        const blob = await (await fetch(cap.dataUrl)).blob();
+        const marked = await watermarkPng(cap.dataUrl, cap.width, cap.height);
+        const blob = await (await fetch(marked)).blob();
         downloadBlob(blob, projectFileName(p, 'png'));
       } else {
         const { buildPdfReport } = await import('../export/pdf');

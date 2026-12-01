@@ -7,6 +7,7 @@ import { speedOfSound } from '../acoustics/core';
 import { viridis } from '../acoustics/colormap';
 import { captureApi, type CaptureResult } from '../scene/captureApi';
 import { heatmapRange, useResults } from '../store/results';
+import { rasterLogo, type RasterLogo } from '../brand/logo';
 import { arrayRows, equipmentList, listenerDelays, otherItems, pdfSafe, zoneSummaries } from './reportData';
 
 const PAGE_W = 297;
@@ -137,16 +138,30 @@ class Report {
     d.setFillColor(...ACCENT);
     d.circle(x, y, 0.6, 'F');
   }
-  finish(disclaimer: string) {
+  finish(disclaimer: string, logo: RasterLogo | null, logoDark: RasterLogo | null) {
     const total = this.doc.getNumberOfPages();
     const t = strings();
     for (let i = 1; i <= total; i++) {
       this.doc.setPage(i);
+      if (logo) {
+        // Faint, centred watermark on every page.
+        const w = 170;
+        const h = (w * logo.height) / logo.width;
+        const d = this.doc as jsPDF & { GState: new (o: { opacity: number }) => unknown; setGState: (g: unknown) => void };
+        d.setGState(new d.GState({ opacity: 0.07 }));
+        d.addImage(logo.dataUrl, 'PNG', (PAGE_W - w) / 2, (PAGE_H - h) / 2 + 6, w, h, 'petors-wm', 'FAST');
+        d.setGState(new d.GState({ opacity: 1 }));
+      }
+      if (logoDark) {
+        const h = 4.2;
+        const w = (h * logoDark.width) / logoDark.height;
+        this.doc.addImage(logoDark.dataUrl, 'PNG', PAGE_W - M - w, PAGE_H - M + 2.9, w, h, 'petors-small', 'FAST');
+      }
       this.doc.setDrawColor(...LINE);
       this.doc.setLineWidth(0.2);
       this.doc.line(M, PAGE_H - M + 2, PAGE_W - M, PAGE_H - M + 2);
       this.text(disclaimer, M, PAGE_H - M + 6, { size: 7.5, color: DIM });
-      this.text(t.report.page(i, total), PAGE_W - M, PAGE_H - M + 6, { size: 7.5, color: DIM, align: 'right' });
+      this.text(t.report.page(i, total), PAGE_W - M - (logoDark ? 26 : 0), PAGE_H - M + 6, { size: 7.5, color: DIM, align: 'right' });
     }
   }
 }
@@ -344,7 +359,8 @@ export async function buildPdfReport(p: Project, resolve: ModelResolver): Promis
   }
   if (delays.length) R.wrapped(t.results.suggestionHint, M, R.y, 240, 8, DIM);
 
-  R.finish(t.disclaimer);
+  const [logo, logoDark] = await Promise.all([rasterLogo(200).catch(() => null), rasterLogo(80, '#5d6472').catch(() => null)]);
+  R.finish(t.disclaimer, logo, logoDark);
   return R.doc.output('blob');
 }
 
