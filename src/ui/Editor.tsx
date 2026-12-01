@@ -14,6 +14,7 @@ import { ModelEditor } from './ModelEditor';
 import { ExportDialog } from './ExportDialog';
 import { ShortcutsDialog } from './Overlays';
 import { spawnObject } from './spawn';
+import { PetorsLogo } from '../brand/PetorsLogo';
 
 const Viewport = lazy(() => import('../scene/Viewport').then((m) => ({ default: m.Viewport })));
 
@@ -94,6 +95,7 @@ export function Editor() {
         <span className="tabular-nums">{t.misc.objects(count)}</span>
         {selCount > 0 && <span className="text-dim tabular-nums">{t.misc.selected(selCount)}</span>}
         <span className="ml-auto truncate">{t.disclaimer}</span>
+        <PetorsLogo height={13} className="shrink-0 text-[#b8bcc8]" />
       </footer>
       <ModelEditor />
       <ExportDialog />

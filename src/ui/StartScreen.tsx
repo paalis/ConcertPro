@@ -5,6 +5,7 @@ import { listProjects, type ProjectIndexEntry } from '../store/persistence';
 import { importProjectFile, newProject, openStoredProject, removeStoredProject } from '../store/session';
 import { pickFile } from './fileio';
 import { openExample } from './example';
+import { PetorsLogo } from '../brand/PetorsLogo';
 
 export function StartScreen() {
   const t = useT();
@@ -13,7 +14,7 @@ export function StartScreen() {
   useEffect(refresh, []);
 
   return (
-    <div className="flex h-full overflow-y-auto">
+    <div className="flex h-full flex-col overflow-y-auto">
       <div className="m-auto grid w-full max-w-5xl gap-10 px-6 py-12 md:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="mb-8 flex items-center gap-3">
@@ -84,6 +85,9 @@ export function StartScreen() {
           </div>
         </div>
       </div>
+      <footer className="flex justify-center pt-2 pb-6">
+        <PetorsLogo height={22} className="text-[#b8bcc8]" />
+      </footer>
     </div>
   );
 }

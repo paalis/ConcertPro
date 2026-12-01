@@ -4,6 +4,9 @@ export const nb = {
     name: 'ConcertPro',
     tagline: 'Prosjektering av høyttaleranlegg',
   },
+  brand: {
+    petors: 'Petors AS',
+  },
   disclaimer: 'Veiledende beregning. Erstatter ikke produsentens prediksjonsprogram eller måling på stedet.',
   start: {
     newProject: 'Nytt prosjekt',
