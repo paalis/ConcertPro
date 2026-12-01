@@ -17,6 +17,7 @@ export function TopBar() {
   const settings = useProject((s) => s.project?.settings);
   const mode = useUi((s) => s.transformMode);
   const appMode = useUi((s) => s.mode);
+  const handles = useUi((s) => s.handles);
   const saveState = useUi((s) => s.saveState);
   if (!settings) return null;
   const st = useProject.getState;
@@ -35,6 +36,13 @@ export function TopBar() {
         <Redo2 size={15} />
       </IconButton>
       <div className="mx-1 h-5 w-px bg-line" />
+      {appMode === 'simple' && (
+        <IconButton title={t.toolbar.handlesHint} active={handles} onClick={() => useUi.getState().setHandles(!handles)}>
+          <Move3d size={14} /> <span className="hidden lg:inline">{t.toolbar.handles}</span>
+        </IconButton>
+      )}
+      {(appMode === 'advanced' || handles) && (
+        <>
       <Segmented
         value={mode}
         onChange={(m) => useUi.getState().setTransformMode(m)}
@@ -43,6 +51,8 @@ export function TopBar() {
           { value: 'rotate', label: <><Rotate3d size={13} /> <span className="hidden xl:inline">{t.toolbar.rotate}</span></>, title: `${t.toolbar.rotate} (E)` },
         ]}
       />
+        </>
+      )}
       <IconButton title={`${t.toolbar.snap} (S)`} disabled={readOnly} active={settings.snapEnabled} onClick={() => st().updateSettings({ snapEnabled: !settings.snapEnabled })}>
         <Magnet size={14} />
       </IconButton>

@@ -4,7 +4,7 @@ import { BackSide, BoxGeometry, EdgesGeometry } from 'three';
 import type { Room } from '../model/schema';
 import { C } from './colors';
 
-export function RoomView({ room, grid }: { room: Room; grid: boolean }) {
+export function RoomView({ room, grid, simple }: { room: Room; grid: boolean; simple?: boolean }) {
   const cz = room.depth / 2 - room.behindStage;
   return (
     <group>
@@ -19,8 +19,8 @@ export function RoomView({ room, grid }: { room: Room; grid: boolean }) {
           args={[room.width, room.depth]}
           cellSize={1}
           sectionSize={5}
-          cellColor={C.gridCell}
-          sectionColor={C.gridSection}
+          cellColor={simple ? '#161a20' : C.gridCell}
+          sectionColor={simple ? '#20262e' : C.gridSection}
           cellThickness={0.6}
           sectionThickness={1}
           fadeDistance={Math.max(room.width, room.depth) * 2}
@@ -31,7 +31,7 @@ export function RoomView({ room, grid }: { room: Room; grid: boolean }) {
       {/* Centre line and stage edge */}
       <Line points={[[0, 0.004, -room.behindStage], [0, 0.004, room.depth - room.behindStage]]} color={C.centerline} lineWidth={1} dashed dashSize={0.5} gapSize={0.35} />
       <Line points={[[-room.width / 2, 0.004, 0], [room.width / 2, 0.004, 0]]} color={C.centerline} lineWidth={1} />
-      <OriginMarker />
+      {!simple && <OriginMarker />}
       {room.type === 'indoor' && <Walls room={room} />}
     </group>
   );

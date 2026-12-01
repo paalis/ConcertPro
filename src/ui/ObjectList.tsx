@@ -19,6 +19,7 @@ export function ObjectList() {
   const groups = useProject((s) => s.project?.groups ?? EMPTY_G);
   const selection = useProject((s) => s.selection);
   const [filter, setFilter] = useState('');
+  const simple = useUi((s) => s.mode === 'simple');
   const sel = useMemo(() => new Set(selection), [selection]);
   const groupName = useMemo(() => new Map(groups.map((g) => [g.id, g.name])), [groups]);
 
@@ -40,7 +41,7 @@ export function ObjectList() {
         <input className="field" placeholder={t.objects.filter} value={filter} onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-4">
-        {FAMILIES.map((f) => {
+        {FAMILIES.filter((f) => !(simple && f.key === 'audience')).map((f) => {
           const list = visibleObjects.filter((o) => f.kinds.includes(o.kind));
           if (list.length === 0) return null;
           return (

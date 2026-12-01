@@ -107,9 +107,11 @@ export function useShortcuts(): void {
       }
       switch (key) {
         case 'w':
+          if (ui.mode === 'simple') ui.setHandles(true);
           ui.setTransformMode('translate');
           return;
         case 'e':
+          if (ui.mode === 'simple') ui.setHandles(true);
           ui.setTransformMode('rotate');
           return;
         case 'f':

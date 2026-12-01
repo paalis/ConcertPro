@@ -27,6 +27,7 @@ export function Gizmo() {
   const mode = useUi((s) => s.transformMode);
   const settings = useProject((s) => s.project?.settings);
   const readOnly = useProject((s) => s.readOnly);
+  const hidden = useUi((s) => s.mode === 'simple' && !s.handles);
   const [target, setTarget] = useState<Object3D | null>(null);
   const start = useRef<Map<string, { position: Vec3; rotation: Rotation }>>(new Map());
 
@@ -38,7 +39,7 @@ export function Gizmo() {
     return () => cancelAnimationFrame(h);
   }, [primaryId, primaryVisible]);
 
-  if (readOnly || !primary || !target || primary.locked || !primary.visible || !settings) return null;
+  if (hidden || readOnly || !primary || !target || primary.locked || !primary.visible || !settings) return null;
   const axes = mode === 'rotate' ? rotationAxes(primary.kind) : { x: true, y: true, z: true };
   const snap = settings.snapEnabled;
 

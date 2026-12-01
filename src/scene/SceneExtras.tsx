@@ -2,6 +2,7 @@ import { Html } from '@react-three/drei';
 import { useShallow } from 'zustand/react/shallow';
 import { useProject } from '../store/project';
 import { objectBounds } from './bounds';
+import { useUi } from '../store/ui';
 
 /** Name label above the selected objects (max a handful, to stay cheap). */
 function SelectionLabels() {
@@ -23,5 +24,6 @@ function SelectionLabels() {
 
 /** Overlays that depend on several objects (labels, heatmap, listener lines). */
 export function SceneExtras() {
-  return <SelectionLabels />;
+  const simple = useUi((s) => s.mode === 'simple');
+  return simple ? null : <SelectionLabels />;
 }
