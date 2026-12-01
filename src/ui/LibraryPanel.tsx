@@ -62,6 +62,11 @@ export function LibraryPanel() {
       const res = await fetch('/models/petors-anleggsregister.json');
       const file = ModelLibraryFileSchema.parse(await res.json());
       useLibrary.getState().merge(file.models, false);
+      // Already imported earlier: add a 3D model if the shipped file has one and the user's copy has none.
+      for (const m of file.models) {
+        const mine = useLibrary.getState().userModels.find((u) => u.id === m.id);
+        if (mine && !mine.mesh && m.mesh) useLibrary.getState().upsert({ ...mine, mesh: m.mesh });
+      }
       const added = file.models.filter((m) => !userModels.some((u) => u.id === m.id)).length;
       useUi.getState().toast(t.library.petorsImported(added));
     } catch {
@@ -176,8 +181,9 @@ function ModelRow({ m }: { m: SpeakerModel }) {
     <div className="group -mx-1.5 rounded-[3px] px-1.5 py-1 hover:bg-panel-2">
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12px] text-fg" title={m.name}>
-            {m.name}
+          <div className="flex items-center gap-1.5 truncate text-[12px] text-fg" title={m.name}>
+            <span className="truncate">{m.name}</span>
+            {m.mesh && <span className="shrink-0 rounded-sm bg-accent-soft px-1 text-[9.5px] font-semibold text-accent">{t.library.has3d}</span>}
           </div>
           <div className="truncate text-[11px] text-mute tabular-nums">
             {m.manufacturer ? `${m.manufacturer} · ` : ''}

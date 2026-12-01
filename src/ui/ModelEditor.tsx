@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import { DIRECTIVITY_TYPES, SPEAKER_CATEGORIES, SpeakerModelSchema, type SpeakerModel } from '../model/schema';
 import { useLibrary } from '../store/library';
+import { putAsset } from '../store/persistence';
+import { pickFile } from './fileio';
 import { useUi } from '../store/ui';
 import { Modal, NumberField, Row, Select, TextField } from './controls';
 
@@ -90,6 +92,46 @@ export function ModelEditor() {
         <Row stack label={te.coverageV}>
           <NumberField value={m.coverageV} min={1} max={360} step={5} decimals={0} onChange={(v) => set('coverageV', v)} disabled={m.directivity !== 'wide'} />
         </Row>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <span className="label">{te.mesh}</span>
+          <div className="flex flex-wrap items-center gap-1.5 rounded-[3px] border border-line bg-bg px-2.5 py-2">
+            <span className="min-w-0 flex-1 truncate text-[12px] text-dim">
+              {m.mesh ? (m.mesh.src.startsWith('asset:') ? te.meshLocal : m.mesh.src) : te.meshNone}
+            </span>
+            {m.mesh && (
+              <div className="w-28">
+                <Select
+                  value={String(m.mesh.rotationY)}
+                  onChange={(v) => setM({ ...m, mesh: { ...m.mesh!, rotationY: Number(v) } })}
+                  options={[0, 90, 180, 270].map((d) => ({ value: String(d), label: `${te.meshRotation.split(' ')[0]} ${d}°` }))}
+                />
+              </div>
+            )}
+            <button
+              type="button"
+              className="btn"
+              onClick={async () => {
+                const f = await pickFile('.glb,model/gltf-binary');
+                if (!f) return;
+                if (f.size > 25 * 1024 * 1024) return useUi.getState().toast(te.meshTooLarge, 'error');
+                const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+                if (String.fromCharCode(...head) !== 'glTF') return useUi.getState().toast(te.meshInvalid, 'error');
+                const id = await putAsset(f);
+                setM({ ...m, mesh: { src: `asset:${id}`, rotationY: m.mesh?.rotationY ?? 0 } });
+              }}
+            >
+              {m.mesh ? te.meshReplace : te.meshUpload}
+            </button>
+            {m.mesh && (
+              <button type="button" className="btn" onClick={() => setM({ ...m, mesh: undefined })}>
+                {te.meshRemove}
+              </button>
+            )}
+          </div>
+          <p className="text-[11px] leading-relaxed text-mute">
+            {te.meshHint} {m.mesh?.src.startsWith('asset:') ? te.meshLocalNote : ''}
+          </p>
+        </div>
         <div className="sm:col-span-2">
           <Row stack label={te.notes}>
             <TextField multiline value={m.notes} onChange={(v) => set('notes', v)} />

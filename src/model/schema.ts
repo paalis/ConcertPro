@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const num = z.number().finite();
 export const Vec3Schema = z.tuple([num, num, num]);
@@ -64,6 +64,13 @@ export const SpeakerModelSchema = z.object({
   directivity: z.enum(DIRECTIVITY_TYPES),
   notes: z.string().default(''),
   builtin: z.boolean().default(false),
+  /**
+   * Optional 3D model (GLB/glTF binary) used for display only. `src` is a URL
+   * ("/models/meshes/x.glb", "https://…") or "asset:<sha256>" for a file stored
+   * locally in IndexedDB. The mesh is fitted to width × height × depth with its
+   * front towards +Z; `rotationY` (deg) corrects files that face another way.
+   */
+  mesh: z.object({ src: z.string().min(1), rotationY: z.number().default(0) }).optional(),
 });
 export type SpeakerModel = z.infer<typeof SpeakerModelSchema>;
 

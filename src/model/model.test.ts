@@ -18,6 +18,13 @@ describe('project schema', () => {
     expect(p.settings.heatmapResolution).toBe(0.5);
     expect(p.environment.temperatureC).toBe(20);
   });
+  it('migrates v1 files and keeps an optional model mesh', () => {
+    const v1 = { ...JSON.parse(JSON.stringify(createProject('outdoor', 'V1'))), schemaVersion: 1 };
+    v1.models = [{ ...BUILTIN_MODELS[0]!, id: 'u1', builtin: false, mesh: { src: '/models/meshes/x.glb' } }];
+    const p = migrateProject(v1);
+    expect(p.schemaVersion).toBe(2);
+    expect(p.models[0]!.mesh).toEqual({ src: '/models/meshes/x.glb', rotationY: 0 });
+  });
   it('rejects garbage and newer versions', () => {
     expect(() => migrateProject(null)).toThrow(ProjectFileError);
     expect(() => migrateProject([])).toThrow(ProjectFileError);

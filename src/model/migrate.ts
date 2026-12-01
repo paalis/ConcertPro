@@ -31,6 +31,8 @@ const steps: Record<number, (raw: Raw) => Raw> = {
       updatedAt: raw.updatedAt ?? now,
     };
   },
+  // v2: speaker models may carry an optional `mesh` (3D display model). No data changes.
+  1: (raw) => ({ ...raw, schemaVersion: 2 }),
 };
 
 export class ProjectFileError extends Error {}

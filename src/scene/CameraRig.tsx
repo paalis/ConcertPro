@@ -5,7 +5,8 @@ import { MOUSE, OrthographicCamera as OrthoCam, PerspectiveCamera as PerspCam, T
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useUi } from '../store/ui';
 import { useProject } from '../store/project';
-import { sceneBounds } from './bounds';
+import { objectBounds, sceneBounds } from './bounds';
+import { Box3, Vector3 } from 'three';
 import { frameBox, orthoZoom } from './framing';
 
 export function CameraRig() {
@@ -13,12 +14,23 @@ export function CameraRig() {
   const frameRequest = useUi((s) => s.frameRequest);
   const hasProject = useProject((s) => s.project !== null);
   const controls = useRef<OrbitControlsImpl>(null);
+  const lastView = useRef(view);
   const { camera, size, invalidate } = useThree();
 
   useEffect(() => {
     const p = useProject.getState().project;
     if (!p) return;
-    const box = sceneBounds(p);
+    // "Frame" with a selection zooms to the selection (min 2 m), otherwise the whole scene.
+    const sel = useProject.getState().selection;
+    const picked = frameRequest > 0 ? p.objects.filter((o) => sel.includes(o.id) && o.visible) : [];
+    let box = sceneBounds(p);
+    if (picked.length && lastView.current === view) {
+      box = new Box3();
+      for (const o of picked) box.union(objectBounds(o));
+      const c = box.getCenter(new Vector3());
+      box.union(new Box3(c.clone().subScalar(1), c.clone().addScalar(1)));
+    }
+    lastView.current = view;
     const f = frameBox(view, box, size.width / Math.max(size.height, 1));
     camera.up.copy(f.up);
     camera.position.copy(f.position);
