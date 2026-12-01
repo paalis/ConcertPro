@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  /* Surfaces: neutral graphite, slightly cool */
+  --color-bg: #0b0d10;
+  --color-panel: #12151a;
+  --color-panel-2: #171b21;
+  --color-raised: #1d222a;
+  --color-line: #262c35;
+  --color-line-strong: #343c47;
+
+  /* Text */
+  --color-fg: #e6e9ee;
+  --color-dim: #9aa3b0;
+  --color-mute: #69727e;
+
+  /* One accent language: amber */
+  --color-accent: #f0a93a;
+  --color-accent-strong: #ffbe55;
+  --color-accent-ink: #1a1206;
+  --color-accent-soft: rgb(240 169 58 / 0.14);
+
+  /* Status (used sparingly, only for results) */
+  --color-ok: #5ec98b;
+  --color-warn: #e8c35a;
+  --color-bad: #ee6b5f;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  input[type='number']::-webkit-inner-spin-button {
+    opacity: 0.4;
+  }
+}
+
+@layer components {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .field {
+    @apply h-7 w-full rounded-[3px] border border-line bg-bg px-2 text-[12px] tabular-nums outline-none transition-colors;
+  }
+  .field:hover {
+    @apply border-line-strong;
+  }
+  .field:focus {
+    @apply border-accent;
+  }
+  .btn {
+    @apply inline-flex h-7 items-center justify-center gap-1.5 rounded-[3px] border border-line bg-raised px-2.5 text-[12px] font-medium text-fg transition-colors select-none;
+  }
+  .btn:hover:not(:disabled) {
+    @apply border-line-strong bg-[#232934];
+  }
+  .btn:disabled {
+    @apply opacity-40;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-accent-ink;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply border-accent-strong bg-accent-strong;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-dim;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    @apply border-transparent bg-raised text-fg;
+  }
+  .label {
+    @apply text-[11px] font-medium text-dim;
+  }
+  .section-title {
+    @apply text-[10.5px] font-semibold tracking-[0.08em] text-mute uppercase;
+  }
+}
