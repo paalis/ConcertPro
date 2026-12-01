@@ -13,8 +13,13 @@ export interface ProjectState {
   /** Snapshot taken at beginTransient; while set, edits do not create history entries. */
   transientBase: Project | null;
   selection: string[];
+  /** Viewer access to a shared project: all edits are ignored. */
+  readOnly: boolean;
 
   load(p: Project): void;
+  setReadOnly(v: boolean): void;
+  /** Replace the project with a newer remote version (keeps selection where possible). */
+  replaceFromRemote(p: Project, readOnly: boolean): void;
   close(): void;
   edit(recipe: Recipe): void;
   undo(): void;
@@ -49,17 +54,25 @@ export const useProject = create<ProjectState>()((set, get) => ({
   history: { past: [], future: [] },
   transientBase: null,
   selection: [],
+  readOnly: false,
+
+  setReadOnly(v) {
+    if (get().readOnly !== v) set({ readOnly: v });
+  },
+  replaceFromRemote(p, readOnly) {
+    set({ project: p, history: { past: [], future: [] }, transientBase: null, readOnly, selection: pruneSelection(get().selection, p) });
+  },
 
   load(p) {
-    set({ project: p, history: { past: [], future: [] }, transientBase: null, selection: [] });
+    set({ project: p, history: { past: [], future: [] }, transientBase: null, selection: [], readOnly: false });
   },
   close() {
-    set({ project: null, history: { past: [], future: [] }, transientBase: null, selection: [] });
+    set({ project: null, history: { past: [], future: [] }, transientBase: null, selection: [], readOnly: false });
   },
 
   edit(recipe) {
-    const { project, history, transientBase } = get();
-    if (!project) return;
+    const { project, history, transientBase, readOnly } = get();
+    if (!project || readOnly) return;
     const next = produce(project, (d) => {
       recipe(d);
       touch(d);
@@ -71,14 +84,14 @@ export const useProject = create<ProjectState>()((set, get) => ({
 
   undo() {
     const { project, history } = get();
-    if (!project) return;
+    if (!project || get().readOnly) return;
     const r = undoH(history, project);
     if (!r) return;
     set({ project: r.value, history: r.history, selection: pruneSelection(get().selection, r.value) });
   },
   redo() {
     const { project, history } = get();
-    if (!project) return;
+    if (!project || get().readOnly) return;
     const r = redoH(history, project);
     if (!r) return;
     set({ project: r.value, history: r.history, selection: pruneSelection(get().selection, r.value) });

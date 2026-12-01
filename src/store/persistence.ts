@@ -2,6 +2,7 @@ import { createStore, del, get, set, type UseStore } from 'idb-keyval';
 import type { Project, SpeakerModel } from '../model/schema';
 import { SpeakerModelSchema } from '../model/schema';
 import { migrateProject } from '../model/migrate';
+import type { MetaStore, SyncMeta } from '../cloud/engine';
 
 export interface ProjectIndexEntry {
   id: string;
@@ -21,6 +22,14 @@ const K_INDEX = 'cp:index';
 const K_LAST = 'cp:last';
 const K_LIBRARY = 'cp:library';
 const kProject = (id: string) => `cp:project:${id}`;
+const kSync = (id: string) => `cp:sync:${id}`;
+
+/** Cloud sync bookkeeping per project (outside the project file). */
+export const syncMetaStore: MetaStore = {
+  get: async (id) => (await get<SyncMeta>(kSync(id), db())) ?? null,
+  set: async (m) => set(kSync(m.projectId), m, db()),
+  del: async (id) => del(kSync(id), db()),
+};
 
 export async function listProjects(): Promise<ProjectIndexEntry[]> {
   const idx = (await get<ProjectIndexEntry[]>(K_INDEX, db())) ?? [];
@@ -44,6 +53,7 @@ export async function loadProject(id: string): Promise<Project | null> {
 
 export async function deleteProject(id: string): Promise<void> {
   await del(kProject(id), db());
+  await del(kSync(id), db());
   const idx = (await get<ProjectIndexEntry[]>(K_INDEX, db())) ?? [];
   await set(K_INDEX, idx.filter((e) => e.id !== id), db());
   if ((await getLastProjectId()) === id) await setLastProjectId(null);

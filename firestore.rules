@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// ConcertPro: projects are owned by one user and shared by e-mail address.
+// Keep in sync with src/cloud/sharing.ts (roleFor) and src/cloud/memoryBackend.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function isOwner(d) {
+      return signedIn() && d.ownerId == request.auth.uid;
+    }
+    function isEditor(d) {
+      return signedIn() && email() in d.editors;
+    }
+    function isViewer(d) {
+      return signedIn() && email() in d.viewers;
+    }
+    function validShape(d) {
+      return d.keys().hasAll(['name', 'location', 'updatedAt', 'updatedBy', 'ownerId', 'ownerEmail', 'editors', 'viewers', 'rev', 'json'])
+        && d.keys().hasOnly(['name', 'location', 'updatedAt', 'updatedBy', 'ownerId', 'ownerEmail', 'editors', 'viewers', 'rev', 'json', 'id'])
+        && d.json is string && d.json.size() < 1000000
+        && d.editors is list && d.editors.size() <= 50
+        && d.viewers is list && d.viewers.size() <= 50
+        && d.rev is int;
+    }
+
+    match /projects/{projectId} {
+      allow get, list: if isOwner(resource.data) || isEditor(resource.data) || isViewer(resource.data);
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerEmail == email()
+        && request.resource.data.rev == 1
+        && validShape(request.resource.data);
+
+      // Content saves: owner or editor, revision must advance by exactly one,
+      // ownership and sharing untouched.
+      // Sharing changes: owner only, revision and content untouched.
+      allow update: if validShape(request.resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.ownerEmail == resource.data.ownerEmail
+        && (
+          (
+            (isOwner(resource.data) || isEditor(resource.data))
+            && request.resource.data.rev == resource.data.rev + 1
+            && request.resource.data.updatedBy == email()
+            && request.resource.data.editors == resource.data.editors
+            && request.resource.data.viewers == resource.data.viewers
+          ) || (
+            isOwner(resource.data)
+            && request.resource.data.rev == resource.data.rev
+            && request.resource.data.json == resource.data.json
+          )
+        );
+
+      allow delete: if isOwner(resource.data);
+    }
+  }
+}

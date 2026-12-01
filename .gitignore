@@ -4,3 +4,5 @@ dist
 .DS_Store
 .vercel
 *.tsbuildinfo
+*-debug.log
+.firebase

@@ -61,3 +61,17 @@ describe('project store', () => {
     expect(s().project!.groups).toHaveLength(0);
   });
 });
+
+describe('read-only mode', () => {
+  it('ignores edits, undo and redo', () => {
+    s().load(createProject('outdoor', 'R'));
+    s().addObjects([createObject('stand', 'A')]);
+    s().setReadOnly(true);
+    s().addObjects([createObject('stand', 'B')]);
+    s().undo();
+    expect(s().project!.objects.map((o) => o.name)).toEqual(['A']);
+    s().replaceFromRemote({ ...s().project!, name: 'Remote' }, true);
+    expect(s().project!.name).toBe('Remote');
+    expect(s().readOnly).toBe(true);
+  });
+});
