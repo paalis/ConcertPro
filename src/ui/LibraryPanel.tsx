@@ -123,50 +123,60 @@ function ModelRow({ m }: { m: SpeakerModel }) {
   const t = useT();
   const isArray = m.category === 'lineArrayModule';
   const spec = `${m.directivity === 'wide' ? `${m.coverageH}×${m.coverageV}°` : t.directivity[m.directivity].split(' ')[0]} · ${fmt(m.spl1m, 0)} dB · ${fmt(m.weightKg, 0)} kg`;
+  const actions = (
+    <>
+      {m.builtin ? (
+        <IconButton title={t.library.copyToUser} onClick={() => useUi.getState().openModelEditor({ ...m, id: newId('m'), name: t.library.copyName(m.name), builtin: false }, true)}>
+          <Copy size={13} />
+        </IconButton>
+      ) : (
+        <>
+          <IconButton title={t.library.edit} onClick={() => useUi.getState().openModelEditor(m, false)}>
+            <Pencil size={13} />
+          </IconButton>
+          <IconButton
+            title={t.library.remove}
+            onClick={() => {
+              if (confirm(t.library.confirmRemove(m.name))) useLibrary.getState().remove(m.id);
+            }}
+          >
+            <Trash2 size={13} />
+          </IconButton>
+        </>
+      )}
+    </>
+  );
   return (
-    <div className="group -mx-1.5 flex items-center gap-1 rounded-[3px] px-1.5 py-1 hover:bg-panel-2">
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[12px] text-fg">{m.name}</div>
-        <div className="truncate text-[11px] text-mute tabular-nums">
-          {m.manufacturer ? `${m.manufacturer} · ` : ''}
-          {spec}
+    <div className="group -mx-1.5 rounded-[3px] px-1.5 py-1 hover:bg-panel-2">
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[12px] text-fg" title={m.name}>
+            {m.name}
+          </div>
+          <div className="truncate text-[11px] text-mute tabular-nums">
+            {m.manufacturer ? `${m.manufacturer} · ` : ''}
+            {spec}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center opacity-70 group-hover:opacity-100">
+          {actions}
+          {!isArray && (
+            <button className="btn h-6 w-6 px-0" title={t.library.addToScene} aria-label={t.library.addToScene} onClick={() => spawnSpeaker(m)}>
+              <Plus size={13} />
+            </button>
+          )}
         </div>
       </div>
-      <div className="flex shrink-0 items-center opacity-70 group-hover:opacity-100">
-        {m.builtin ? (
-          <IconButton title={t.library.copyToUser} onClick={() => useUi.getState().openModelEditor({ ...m, id: newId('m'), name: t.library.copyName(m.name), builtin: false }, true)}>
-            <Copy size={13} />
-          </IconButton>
-        ) : (
-          <>
-            <IconButton title={t.library.edit} onClick={() => useUi.getState().openModelEditor(m, false)}>
-              <Pencil size={13} />
-            </IconButton>
-            <IconButton
-              title={t.library.remove}
-              onClick={() => {
-                if (confirm(t.library.confirmRemove(m.name))) useLibrary.getState().remove(m.id);
-              }}
-            >
-              <Trash2 size={13} />
-            </IconButton>
-          </>
-        )}
-        {isArray ? (
-          <>
-            <button className="btn h-6 px-1.5 text-[11px]" title={t.library.addArray} onClick={() => spawnSpeaker(m, 'flown')}>
-              <Plus size={11} /> {t.props.flown}
-            </button>
-            <button className="btn ml-1 h-6 px-1.5 text-[11px]" title={t.library.addStack} onClick={() => spawnSpeaker(m, 'ground')}>
-              <Plus size={11} /> {t.props.ground}
-            </button>
-          </>
-        ) : (
-          <button className="btn h-6 w-6 px-0" title={t.library.addToScene} aria-label={t.library.addToScene} onClick={() => spawnSpeaker(m)}>
-            <Plus size={13} />
+      {isArray && (
+        <div className="mt-1 grid grid-cols-2 gap-1">
+          <button className="btn h-6 text-[11px]" title={t.library.addArray} onClick={() => spawnSpeaker(m, 'flown')}>
+            <Plus size={11} /> {t.props.flown}
           </button>
-        )}
-      </div>
+          <button className="btn h-6 text-[11px]" title={t.library.addStack} onClick={() => spawnSpeaker(m, 'ground')}>
+            <Plus size={11} /> {t.props.ground}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

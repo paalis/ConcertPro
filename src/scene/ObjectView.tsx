@@ -1,10 +1,15 @@
 import { memo } from 'react';
 import type { SceneObject } from '../model/schema';
+import { ArrayView, SpeakerView } from './objects/Speakers';
 import { FohView, PlatformView, RigPointView, StageboxView, StandView, TrussView } from './objects/Basic';
 
 export const ObjectView = memo(function ObjectView({ o, selected }: { o: SceneObject; selected: boolean }) {
   if (!o.visible) return null;
   switch (o.kind) {
+    case 'speaker':
+      return <SpeakerView o={o} selected={selected} />;
+    case 'array':
+      return <ArrayView o={o} selected={selected} />;
     case 'platform':
       return <PlatformView o={o} selected={selected} />;
     case 'foh':

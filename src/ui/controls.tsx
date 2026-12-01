@@ -15,9 +15,9 @@ export function Section({ title, children, right }: { title: ReactNode; children
   );
 }
 
-export function Row({ label, children, hint }: { label: ReactNode; children: ReactNode; hint?: ReactNode }) {
+export function Row({ label, children, hint, stack }: { label: ReactNode; children: ReactNode; hint?: ReactNode; stack?: boolean }) {
   return (
-    <label className="grid grid-cols-[104px_1fr] items-center gap-2">
+    <label className={stack ? 'flex flex-col gap-1' : 'grid grid-cols-[104px_1fr] items-center gap-2'}>
       <span className="label truncate" title={typeof label === 'string' ? label : undefined}>
         {label}
       </span>
