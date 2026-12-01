@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Copy, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Copy, Download, PackagePlus, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { useT } from '../i18n';
 import { fmt } from '../i18n/format';
 import { BUILTIN_MODELS } from '../model/library';
@@ -52,6 +52,17 @@ export function LibraryPanel() {
       useUi.getState().toast(t.library.importFailed, 'error');
     }
   };
+  const importPetors = async () => {
+    try {
+      const res = await fetch('/models/petors-anleggsregister.json');
+      const file = ModelLibraryFileSchema.parse(await res.json());
+      useLibrary.getState().merge(file.models, false);
+      const added = file.models.filter((m) => !userModels.some((u) => u.id === m.id)).length;
+      useUi.getState().toast(t.library.petorsImported(added));
+    } catch {
+      useUi.getState().toast(t.library.importFailed, 'error');
+    }
+  };
   const exportModels = () => downloadJson({ type: 'concertpro-models', version: 1, models: userModels }, 'concertpro-modeller.json');
 
   return (
@@ -85,6 +96,9 @@ export function LibraryPanel() {
         <div className="mb-1 flex items-center justify-between">
           <span className="label">{t.library.user}</span>
           <span className="flex">
+            <IconButton title={`${t.library.petorsImport} – ${t.library.petorsImportHint}`} onClick={importPetors}>
+              <PackagePlus size={13} />
+            </IconButton>
             <IconButton title={t.library.importModels} onClick={importModels}>
               <Upload size={13} />
             </IconButton>
@@ -93,7 +107,14 @@ export function LibraryPanel() {
             </IconButton>
           </span>
         </div>
-        {user.length === 0 && <p className="mb-2 rounded-[3px] border border-dashed border-line px-2.5 py-2 text-[11.5px] leading-relaxed text-mute">{t.library.noUser}</p>}
+        {user.length === 0 && (
+          <div className="mb-2 rounded-[3px] border border-dashed border-line px-2.5 py-2 text-[11.5px] leading-relaxed text-mute">
+            <p>{t.library.noUser}</p>
+            <button className="btn mt-2 w-full" onClick={importPetors} title={t.library.petorsImportHint}>
+              <PackagePlus size={13} /> {t.library.petorsImport}
+            </button>
+          </div>
+        )}
         {user.map((m) => (
           <ModelRow key={m.id} m={m} />
         ))}

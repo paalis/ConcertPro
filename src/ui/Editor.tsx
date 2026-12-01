@@ -63,7 +63,7 @@ export function Editor() {
               { value: 'library', label: t.tabs.library },
             ]}
           />
-          <fieldset disabled={readOnly} className={`flex min-h-0 flex-1 flex-col ${readOnly && left === 'library' ? 'opacity-50' : ''}`}>
+          <fieldset disabled={readOnly} className={`flex min-h-0 min-w-0 flex-1 flex-col ${readOnly && left === 'library' ? 'opacity-50' : ''}`}>
             {left === 'objects' ? <ObjectList /> : <LibraryPanel />}
           </fieldset>
         </aside>

@@ -214,6 +214,9 @@ export const nb = {
     riser: 'Podie',
     search: 'Søk i bibliotek…',
     copyName: (name: string) => `${name} (kopi)`,
+    petorsImport: 'Hent Petors-utstyr',
+    petorsImportHint: 'Legger inn høyttalerne fra Petors anleggsregister (Meyer, RCF, Yamaha) med data fra produsentenes datablad.',
+    petorsImported: (n: number) => (n ? `${n} Petors-modeller lagt til i egne modeller` : 'Petors-modellene finnes allerede i biblioteket'),
   },
   categories: {
     top: 'Topp',
