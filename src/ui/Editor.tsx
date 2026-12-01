@@ -14,6 +14,9 @@ import { ModelEditor } from './ModelEditor';
 import { ExportDialog } from './ExportDialog';
 import { ShortcutsDialog } from './Overlays';
 import { spawnObject } from './spawn';
+import { PetorsLogo } from '../brand/PetorsLogo';
+import { ConflictDialog, ShareDialog } from './cloud/CloudDialogs';
+import { ReadOnlyBanner } from './cloud/CloudBadge';
 
 const Viewport = lazy(() => import('../scene/Viewport').then((m) => ({ default: m.Viewport })));
 
@@ -44,6 +47,7 @@ export function Editor() {
   const right = useUi((s) => s.rightTab);
   const count = useProject((s) => s.project?.objects.length ?? 0);
   const selCount = useProject((s) => s.selection.length);
+  const readOnly = useProject((s) => s.readOnly);
 
   return (
     <div className="flex h-full flex-col">
@@ -59,7 +63,9 @@ export function Editor() {
               { value: 'library', label: t.tabs.library },
             ]}
           />
-          {left === 'objects' ? <ObjectList /> : <LibraryPanel />}
+          <fieldset disabled={readOnly} className={`flex min-h-0 flex-1 flex-col ${readOnly && left === 'library' ? 'opacity-50' : ''}`}>
+            {left === 'objects' ? <ObjectList /> : <LibraryPanel />}
+          </fieldset>
         </aside>
         )}
 
@@ -70,7 +76,8 @@ export function Editor() {
           <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center p-2">
             <ViewSwitcher />
           </div>
-          {count === 0 && <EmptyViewport />}
+          {count === 0 && !readOnly && <EmptyViewport />}
+          <ReadOnlyBanner />
         </main>
 
         {rightOpen && (
@@ -85,7 +92,9 @@ export function Editor() {
             ]}
           />
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {right === 'properties' ? <PropertiesPanel /> : right === 'results' ? <ResultsPanel /> : <ProjectPanel />}
+            <fieldset disabled={readOnly && right !== 'results'} className="contents">
+              {right === 'properties' ? <PropertiesPanel /> : right === 'results' ? <ResultsPanel /> : <ProjectPanel />}
+            </fieldset>
           </div>
         </aside>
         )}
@@ -94,10 +103,13 @@ export function Editor() {
         <span className="tabular-nums">{t.misc.objects(count)}</span>
         {selCount > 0 && <span className="text-dim tabular-nums">{t.misc.selected(selCount)}</span>}
         <span className="ml-auto truncate">{t.disclaimer}</span>
+        <PetorsLogo height={13} className="shrink-0 text-[#b8bcc8]" />
       </footer>
       <ModelEditor />
       <ExportDialog />
       <ShortcutsDialog />
+      <ShareDialog />
+      <ConflictDialog />
     </div>
   );
 }

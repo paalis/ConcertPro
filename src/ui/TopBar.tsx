@@ -6,12 +6,14 @@ import { useUi } from '../store/ui';
 import { closeProject, importProjectFile, newProject, projectFileName } from '../store/session';
 import { downloadJson, pickFile } from './fileio';
 import { IconButton, Segmented } from './controls';
+import { CloudBadge } from './cloud/CloudBadge';
 
 export function TopBar() {
   const t = useT();
   const name = useProject((s) => s.project?.name ?? '');
-  const canUndo = useProject((s) => s.history.past.length > 0);
-  const canRedo = useProject((s) => s.history.future.length > 0);
+  const readOnly = useProject((s) => s.readOnly);
+  const canUndo = useProject((s) => s.history.past.length > 0 && !s.readOnly);
+  const canRedo = useProject((s) => s.history.future.length > 0 && !s.readOnly);
   const settings = useProject((s) => s.project?.settings);
   const mode = useUi((s) => s.transformMode);
   const saveState = useUi((s) => s.saveState);
@@ -40,7 +42,7 @@ export function TopBar() {
           { value: 'rotate', label: <><Rotate3d size={13} /> <span className="hidden xl:inline">{t.toolbar.rotate}</span></>, title: `${t.toolbar.rotate} (E)` },
         ]}
       />
-      <IconButton title={`${t.toolbar.snap} (S)`} active={settings.snapEnabled} onClick={() => st().updateSettings({ snapEnabled: !settings.snapEnabled })}>
+      <IconButton title={`${t.toolbar.snap} (S)`} disabled={readOnly} active={settings.snapEnabled} onClick={() => st().updateSettings({ snapEnabled: !settings.snapEnabled })}>
         <Magnet size={14} />
       </IconButton>
       <div className="mx-1 h-5 w-px bg-line" />
@@ -60,11 +62,13 @@ export function TopBar() {
         <Layers size={14} /> <span className="hidden lg:inline">{t.toolbar.heatmap}</span>
       </IconButton>
 
-      <div className="min-w-0 flex-1 px-3 text-center">
+      <div className="flex min-w-0 flex-1 items-baseline justify-center gap-2 px-3 whitespace-nowrap">
         <span className="truncate text-[12px] font-medium text-dim">{name}</span>
-        {saveState !== 'idle' && <span className={`ml-2 text-[11px] ${saveState === 'error' ? 'text-bad' : 'text-mute'}`}>{t.save[saveState]}</span>}
+        {saveState !== 'idle' && <span className={`hidden text-[11px] 2xl:inline ${saveState === 'error' ? 'text-bad' : 'text-mute'}`}>{t.save[saveState]}</span>}
       </div>
 
+      <CloudBadge />
+      <div className="mx-1 h-5 w-px bg-line" />
       <IconButton title={t.toolbar.leftPanel} onClick={() => useUi.getState().togglePanel('left')}>
         <PanelLeft size={15} />
       </IconButton>

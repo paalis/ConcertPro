@@ -16,6 +16,7 @@ Function and precision over breadth. No backend in v1.
 | Persistence | idb-keyval (IndexedDB) | autosave + project list + user library |
 | Styling | Tailwind CSS 4 (`@tailwindcss/vite`) | design tokens in `src/index.css` |
 | Tests | Vitest | pure logic: acoustics, schema, geometry, store |
+| Cloud (optional) | Firebase Auth (e-mail link) + Firestore | see docs/FIREBASE.md; lazy-loaded |
 | PDF | jsPDF | built-in Helvetica covers æøå (WinAnsi) |
 | Lint | ESLint 9 flat config + typescript-eslint | |
 
@@ -138,4 +139,4 @@ Polygon floor plan, GLB venue import (Room union is open for both), cable/power/
 Dante topology (objects have ids + groups to hang connections on), frequency
 dependent modelling and real directivity data (`SpeakerModel` can gain optional
 `balloon` data; acoustics functions take a model, not raw numbers), Supabase sync
-+ login (project is a single serialisable JSON document with id/updatedAt), iOS app.
++ login – superseded: Firebase sync and sharing implemented, see docs/FIREBASE.md; iOS app.

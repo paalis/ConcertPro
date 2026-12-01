@@ -6,11 +6,14 @@ import { restoreLastProject } from './store/session';
 import { Editor } from './ui/Editor';
 import { StartScreen } from './ui/StartScreen';
 import { Toasts } from './ui/Overlays';
+import { useCloudBootstrap } from './store/cloud';
+import { LoginDialog } from './ui/cloud/CloudDialogs';
 
 export function App() {
   const hasProject = useProject((s) => s.project !== null);
   const [ready, setReady] = useState(false);
   useAutosave();
+  useCloudBootstrap();
 
   useEffect(() => {
     void (async () => {
@@ -24,6 +27,7 @@ export function App() {
   return (
     <>
       {hasProject ? <Editor /> : <StartScreen />}
+      <LoginDialog />
       <Toasts />
     </>
   );

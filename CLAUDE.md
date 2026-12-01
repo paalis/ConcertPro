@@ -13,6 +13,7 @@ npm run typecheck   # tsc -b --noEmit equivalent
 npm run lint        # eslint
 npm test            # vitest run
 npm run build       # typecheck + vite build → dist/
+npm run test:rules  # Firestore rules tests in the emulator (needs Java)
 ```
 
 Run `typecheck`, `lint`, `test` and `build` before every commit.
@@ -34,4 +35,6 @@ Run `typecheck`, `lint`, `test` and `build` before every commit.
 * Always show the disclaimer «Veiledende beregning. Erstatter ikke produsentens
   prediksjonsprogram eller måling på stedet.» with acoustic results. No rigging
   or load-safety claims.
+* Cloud access rules live in `firestore.rules`, `src/cloud/sharing.ts` and
+  `src/cloud/memoryBackend.ts` – change all three together and run `test:rules`.
 * TypeScript strict; no `any` unless justified in a comment.

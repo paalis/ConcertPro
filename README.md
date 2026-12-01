@@ -23,6 +23,7 @@ dekningskjegler, SPL-heatmap over publikumsområder, delay-tabell og PDF-rapport
 - **Akustikk (estimat):** punktkilder, H/V off-axis-demping, inkoherent sum, heatmap (Web Worker, viridis), min/snitt/maks/variasjon/avvik per sone, delay-tabell med forslag. Se [docs/ACOUSTICS.md](docs/ACOUSTICS.md).
 - **Eksport:** PNG i valgfri oppløsning, PDF-rapport på norsk, prosjekt som JSON.
 - **Lagring:** automatisk i nettleseren (IndexedDB), prosjektliste på startsiden.
+- **Sky og deling (valgfritt):** innlogging med e-postlenke (Firebase), synk mellom enheter, deling med andre som redigerer eller leser. Fungerer også frakoblet. Oppsett: [docs/FIREBASE.md](docs/FIREBASE.md).
 
 ## Utvikling
 

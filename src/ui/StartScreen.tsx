@@ -5,6 +5,10 @@ import { listProjects, type ProjectIndexEntry } from '../store/persistence';
 import { importProjectFile, newProject, openStoredProject, removeStoredProject } from '../store/session';
 import { pickFile } from './fileio';
 import { openExample } from './example';
+import { PetorsLogo } from '../brand/PetorsLogo';
+import { AccountButton } from './cloud/CloudBadge';
+import { openCloudProject, useCloud } from '../store/cloud';
+import { Cloud, Users } from 'lucide-react';
 
 export function StartScreen() {
   const t = useT();
@@ -13,7 +17,10 @@ export function StartScreen() {
   useEffect(refresh, []);
 
   return (
-    <div className="flex h-full overflow-y-auto">
+    <div className="relative flex h-full flex-col overflow-y-auto">
+      <div className="absolute top-3 right-4">
+        <AccountButton />
+      </div>
       <div className="m-auto grid w-full max-w-5xl gap-10 px-6 py-12 md:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="mb-8 flex items-center gap-3">
@@ -49,6 +56,7 @@ export function StartScreen() {
         </div>
 
         <div>
+          <CloudProjects />
           <h2 className="section-title mb-2">{t.start.recent}</h2>
           <div className="rounded-md border border-line bg-panel">
             {recent === null ? null : recent.length === 0 ? (
@@ -84,6 +92,9 @@ export function StartScreen() {
           </div>
         </div>
       </div>
+      <footer className="flex justify-center pt-2 pb-6">
+        <PetorsLogo height={22} className="text-[#b8bcc8]" />
+      </footer>
     </div>
   );
 }
@@ -102,5 +113,43 @@ function StartCard({ icon, title, hint, onClick, accent }: { icon: React.ReactNo
         <span className="mt-0.5 block text-[11.5px] text-dim">{hint}</span>
       </span>
     </button>
+  );
+}
+
+function CloudProjects() {
+  const t = useT();
+  const user = useCloud((s) => s.user);
+  const projects = useCloud((s) => s.projects);
+  if (!user) return null;
+  return (
+    <div className="mb-6">
+      <h2 className="section-title mb-2 flex items-center gap-1.5">
+        <Cloud size={12} /> {t.cloud.cloudProjects}
+      </h2>
+      <div className="rounded-md border border-line bg-panel">
+        {projects === null ? (
+          <p className="px-4 py-4 text-[12px] text-mute">{t.misc.loading}</p>
+        ) : projects.length === 0 ? (
+          <p className="px-4 py-4 text-[12px] leading-relaxed text-mute">{t.cloud.noCloudProjects}</p>
+        ) : (
+          projects.map((p) => {
+            const mine = p.ownerId === user.uid;
+            return (
+              <button key={p.id} className="flex w-full items-center gap-3 border-b border-line px-3 py-2.5 text-left last:border-b-0 hover:bg-panel-2" onClick={() => void openCloudProject(p.id)}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-medium">{p.name || t.start.untitled}</span>
+                  <span className="block truncate text-[11.5px] text-mute tabular-nums">
+                    {mine ? t.cloud.mine : t.cloud.sharedBy(p.ownerEmail)}
+                    {p.location ? ` · ${p.location}` : ''} · {new Date(p.updatedAt).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                </span>
+                {!mine && <Users size={14} className="text-dim" />}
+                {(p.editors.length > 0 || p.viewers.length > 0) && mine && <Users size={14} className="text-accent" />}
+              </button>
+            );
+          })
+        )}
+      </div>
+    </div>
   );
 }
