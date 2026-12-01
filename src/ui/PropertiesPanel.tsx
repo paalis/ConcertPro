@@ -1,5 +1,6 @@
 import { Copy, Crosshair, FlipHorizontal2, Group, Trash2, Ungroup } from 'lucide-react';
 import type { Draft } from 'immer';
+import { useShallow } from 'zustand/react/shallow';
 import { useT } from '../i18n';
 import { fmt } from '../i18n/format';
 import type { ArrayObject, KindOf, SceneObject, SpeakerModel, Vec3 } from '../model/schema';
@@ -353,8 +354,21 @@ function ArrayProps({ o, model }: { o: ArrayObject; model: SpeakerModel }) {
   const modules = layoutArray(o, model);
   const lowest = Math.min(...modules.map((m) => m.center[1] - model.height / 2));
   const highest = Math.max(...modules.map((m) => m.center[1] + model.height / 2));
+  const rigpoints = useProject(useShallow((s) => (s.project?.objects ?? []).filter((x) => x.kind === 'rigpoint')));
   return (
     <Section title={t.props.splays}>
+      {o.mode === 'flown' && rigpoints.length > 0 && (
+        <Row label={t.props.attachRigpoint}>
+          <Select
+            value=""
+            onChange={(id) => {
+              const rp = rigpoints.find((r) => r.id === id);
+              if (rp) update((d) => void (d.position = [...rp.position]));
+            }}
+            options={[{ value: '', label: t.props.attachNone }, ...rigpoints.map((r) => ({ value: r.id, label: r.name }))]}
+          />
+        </Row>
+      )}
       <Row label={t.props.mode}>
         <Select
           value={o.mode}

@@ -230,6 +230,8 @@ export const nb = {
     setAsListener: 'Bruk i delay-tabell',
     activeListener: 'Aktiv i delay-tabell',
     weightTotal: 'Vekt totalt',
+    attachRigpoint: 'Heng i hengepunkt',
+    attachNone: 'Velg hengepunkt…',
     aim: 'Sikting',
     groupName: 'Gruppe',
     newGroupName: 'Gruppe',
