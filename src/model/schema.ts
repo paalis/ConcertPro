@@ -71,6 +71,12 @@ export const SpeakerModelSchema = z.object({
    * front towards +Z; `rotationY` (deg) corrects files that face another way.
    */
   mesh: z.object({ src: z.string().min(1), rotationY: z.number().default(0) }).optional(),
+  /**
+   * Elevation (deg) of the acoustic axis relative to the cabinet's own forward
+   * direction – e.g. ~40° for a wedge monitor whose cabinet sits flat on the floor.
+   * The object's tilt rotates the cabinet; aiming adds this offset. Default 0.
+   */
+  axisTilt: num.min(-90).max(90).optional(),
 });
 export type SpeakerModel = z.infer<typeof SpeakerModelSchema>;
 

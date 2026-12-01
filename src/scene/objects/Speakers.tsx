@@ -3,6 +3,7 @@ import { Line } from '@react-three/drei';
 import type { ArrayObject, KindOf, SpeakerModel } from '../../model/schema';
 import { layoutArray } from '../../geometry/arrayLayout';
 import { toEuler } from '../../geometry/orientation';
+import { DEG } from '../../geometry/vec';
 import { useResolveModel } from '../../store/library';
 import { useProject } from '../../store/project';
 import { useUi } from '../../store/ui';
@@ -82,7 +83,11 @@ export function SpeakerView({ o, selected }: ObjProps<KindOf<'speaker'>>) {
         ) : (
           <>
             <Cabinet m={m} color={color} selected={selected} hovered={hovered} muted={o.muted} />
-            {cone.visible && !o.muted && m.directivity === 'wide' && <CoverageFans h={m.coverageH} v={m.coverageV} length={cone.length} color={color} origin={[0, 0, m.depth / 2]} />}
+            {cone.visible && !o.muted && m.directivity === 'wide' && (
+              <group position={[0, 0, m.depth / 2]} rotation-x={-(m.axisTilt ?? 0) * DEG}>
+                <CoverageFans h={m.coverageH} v={m.coverageV} length={cone.length} color={color} />
+              </group>
+            )}
             {cone.visible && !o.muted && m.directivity === 'cardioid' && <CoverageFans h={180} v={180} length={Math.min(cone.length, 6)} color={color} origin={[0, 0, m.depth / 2]} opacity={0.06} />}
           </>
         )

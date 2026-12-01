@@ -10,7 +10,7 @@ import { aimAt } from '../geometry/orientation';
 import { layoutArray, normaliseSplays } from '../geometry/arrayLayout';
 import { clean } from '../geometry/vec';
 import { useProject } from '../store/project';
-import { useLibrary, useResolveModel } from '../store/library';
+import { resolveModelNow, useLibrary, useResolveModel } from '../store/library';
 import { useUi } from '../store/ui';
 import { Checkbox, NumberField, Row, Section, Select, TextField } from './controls';
 import { KIND_ICONS } from './icons';
@@ -181,9 +181,10 @@ function AimButton({ o }: { o: KindOf<'speaker'> | ArrayObject }) {
       onClick={() => {
         const target: Vec3 = [listener.position[0], listener.position[1] + listener.earHeight, listener.position[2]];
         const a = aimAt(o.position, target);
+        const axisTilt = o.kind === 'speaker' ? (resolveModelNow(o.modelId)?.axisTilt ?? 0) : 0;
         useProject.getState().updateObject(o.id, (d) => {
           d.rotation.yaw = clean(a.yaw, 1);
-          if (o.kind === 'speaker') d.rotation.tilt = clean(a.tilt, 1);
+          if (o.kind === 'speaker') d.rotation.tilt = clean(a.tilt - axisTilt, 1);
         });
       }}
     >

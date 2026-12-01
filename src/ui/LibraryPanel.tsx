@@ -62,10 +62,13 @@ export function LibraryPanel() {
       const res = await fetch('/models/petors-anleggsregister.json');
       const file = ModelLibraryFileSchema.parse(await res.json());
       useLibrary.getState().merge(file.models, false);
-      // Already imported earlier: add a 3D model if the shipped file has one and the user's copy has none.
+      // Already imported earlier: add the shipped 3D model / axis tilt if the user's copy lacks them.
       for (const m of file.models) {
         const mine = useLibrary.getState().userModels.find((u) => u.id === m.id);
-        if (mine && !mine.mesh && m.mesh) useLibrary.getState().upsert({ ...mine, mesh: m.mesh });
+        if (!mine) continue;
+        const addMesh = !mine.mesh && m.mesh;
+        const addAxis = mine.axisTilt === undefined && m.axisTilt !== undefined;
+        if (addMesh || addAxis) useLibrary.getState().upsert({ ...mine, ...(addMesh ? { mesh: m.mesh } : {}), ...(addAxis ? { axisTilt: m.axisTilt } : {}) });
       }
       const added = file.models.filter((m) => !userModels.some((u) => u.id === m.id)).length;
       useUi.getState().toast(t.library.petorsImported(added));

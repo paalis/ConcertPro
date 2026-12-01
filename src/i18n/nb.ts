@@ -288,6 +288,8 @@ export const nb = {
     cancel: 'Avbryt',
     help: 'Bruk verdier fra produsentens datablad. Dekning er nominell −6 dB-vinkel. SPL ved 1 m er normalt maks SPL (peak eller kontinuerlig – vær konsekvent på tvers av modeller).',
     invalid: 'Sjekk feltene: alle mål og verdier må være gyldige tall.',
+    axisTilt: 'Akseretning (°)',
+    axisTiltHint: 'Hvor mye lydaksen peker opp i forhold til kassen. 0 for vanlige topper. For wedge-monitorer som står flatt, typisk 40–55°.',
     mesh: '3D-modell (valgfritt)',
     meshHint: 'GLB-fil (glTF binær) som vises i stedet for boksen. Den skaleres til målene over og bør ha fronten mot betrakteren. Brukes bare til visning – beregninger og utstyrsliste bruker dataene over.',
     meshUpload: 'Last opp GLB…',

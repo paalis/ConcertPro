@@ -92,6 +92,9 @@ export function ModelEditor() {
         <Row stack label={te.coverageV}>
           <NumberField value={m.coverageV} min={1} max={360} step={5} decimals={0} onChange={(v) => set('coverageV', v)} disabled={m.directivity !== 'wide'} />
         </Row>
+        <Row stack label={te.axisTilt} hint={te.axisTiltHint}>
+          <NumberField value={m.axisTilt ?? 0} min={-90} max={90} step={5} decimals={0} onChange={(v) => setM({ ...m, axisTilt: v || undefined })} />
+        </Row>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <span className="label">{te.mesh}</span>
           <div className="flex flex-wrap items-center gap-1.5 rounded-[3px] border border-line bg-bg px-2.5 py-2">

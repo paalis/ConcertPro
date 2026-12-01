@@ -92,3 +92,12 @@ describe('delay table', () => {
     expect(ff.suggestedDelayMs).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe('axis tilt (wedge monitors)', () => {
+  it('aims the source by object tilt + model axisTilt', () => {
+    const wedge = { ...getBuiltinModel('gen-mon-12')!, id: 'w', axisTilt: 40 };
+    const s = createSpeaker(wedge, 'W', [0, 0.2, 0]);
+    const [src] = buildSources([s], (id) => (id === 'w' ? wedge : undefined));
+    expect(src!.rotation.tilt).toBe(40);
+  });
+});
