@@ -15,9 +15,15 @@ dekningskjegler, SPL-heatmap over publikumsområder, delay-tabell og PDF-rapport
 
 ## Funksjoner
 
+Appen har to moduser (bryter i toppmenyen, huskes per bruker):
+
+- **Enkel** (standard): 3D-plassering av høyttalere og scene-elementer, og en utstyrsliste med antall og vekt som oppdateres mens du jobber – «hva må vi ta med». PDF med plantegning, sidevisning, 3D-bilde og utstyrsliste.
+- **Avansert**: alt under, inkludert dekningskjegler, SPL-heatmap, resultater og delay-tabell.
+
+
 - **Rom:** innendørs (bredde × dybde × høyde) eller utendørs flate; mål kan endres når som helst.
 - **Scene-elementer:** scene/podier, truss, hengepunkter, stativ, FOH, stagebox, publikumsområder, lytteposisjoner.
-- **Utstyrsbibliotek:** generiske innebygde modeller + egne modeller (editor, import/eksport som JSON). Egne modeller bygges inn i prosjektfilen.
+- **Utstyrsbibliotek:** generiske innebygde modeller + egne modeller (editor, import/eksport som JSON). Egne modeller bygges inn i prosjektfilen. Hver modell kan ha en 3D-fil (GLB) som vises i stedet for boksen; uten fil vises en boks med riktige mål.
 - **Redigering:** orbit/pan/zoom (mus og touch), perspektiv/topp/side/front, gizmo med snapping, egenskapspanel, objektliste, flervalg, grupper, dupliser, speilvend rundt senterlinjen, angre/gjør om, hurtigtaster (`?` i appen).
 - **Line arrays:** hengt (trimpunkt) eller stacket, N moduler, splay per modul, samlet tilt, dekning per modul.
 - **Akustikk (estimat):** punktkilder, H/V off-axis-demping, inkoherent sum, heatmap (Web Worker, viridis), min/snitt/maks/variasjon/avvik per sone, delay-tabell med forslag. Se [docs/ACOUSTICS.md](docs/ACOUSTICS.md).

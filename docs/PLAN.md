@@ -133,6 +133,11 @@ Persistence keys (IndexedDB via idb-keyval):
 * The PDF uses jsPDF's built-in Helvetica (WinAnsi); text is sanitised by
   `pdfSafe()`. Embedding a TTF would allow full Unicode later.
 
+* 3D display models (schemaVersion 2): `SpeakerModel.mesh = { src, rotationY }`, GLB fitted to the
+  model's width × height × depth (display only). Uploaded files are stored in IndexedDB
+  (`cp:asset:<sha256>`) and are not part of the project file or cloud sync yet – shared
+  users see the box. Shipping files under `public/models/meshes/` works for everyone.
+
 ## Backlog (not built, but not blocked)
 
 Polygon floor plan, GLB venue import (Room union is open for both), cable/power/

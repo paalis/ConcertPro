@@ -8,6 +8,7 @@ import { TopBar, ViewSwitcher } from './TopBar';
 import { ObjectList } from './ObjectList';
 import { LibraryPanel } from './LibraryPanel';
 import { PropertiesPanel } from './PropertiesPanel';
+import { EquipmentPanel } from './EquipmentPanel';
 import { ProjectPanel } from './ProjectPanel';
 import { ResultsPanel } from './ResultsPanel';
 import { ModelEditor } from './ModelEditor';
@@ -40,7 +41,8 @@ function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange:
 export function Editor() {
   const t = useT();
   useShortcuts();
-  useAcousticsEngine();
+  const mode = useUi((s) => s.mode);
+  useAcousticsEngine(mode === 'advanced');
   const left = useUi((s) => s.leftTab);
   const leftOpen = useUi((s) => s.leftOpen);
   const rightOpen = useUi((s) => s.rightOpen);
@@ -87,13 +89,14 @@ export function Editor() {
             onChange={(v) => useUi.getState().setRightTab(v)}
             tabs={[
               { value: 'properties', label: t.tabs.properties },
-              { value: 'results', label: t.tabs.results },
+              ...(mode === 'advanced' ? [{ value: 'results' as const, label: t.tabs.results }] : []),
+              { value: 'equipment', label: t.tabs.equipment },
               { value: 'project', label: t.tabs.project },
             ]}
           />
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <fieldset disabled={readOnly && right !== 'results'} className="contents">
-              {right === 'properties' ? <PropertiesPanel /> : right === 'results' ? <ResultsPanel /> : <ProjectPanel />}
+            <fieldset disabled={readOnly && right !== 'results' && right !== 'equipment'} className="contents">
+              {right === 'properties' ? <PropertiesPanel /> : right === 'results' && mode === 'advanced' ? <ResultsPanel /> : right === 'equipment' || right === 'results' ? <EquipmentPanel /> : <ProjectPanel />}
             </fieldset>
           </div>
         </aside>
@@ -102,7 +105,7 @@ export function Editor() {
       <footer className="flex h-6 shrink-0 items-center gap-4 border-t border-line bg-panel px-3 text-[11px] text-mute">
         <span className="tabular-nums">{t.misc.objects(count)}</span>
         {selCount > 0 && <span className="text-dim tabular-nums">{t.misc.selected(selCount)}</span>}
-        <span className="ml-auto truncate">{t.disclaimer}</span>
+        <span className="ml-auto truncate">{mode === 'advanced' ? t.disclaimer : ''}</span>
         <PetorsLogo height={13} className="shrink-0 text-[#b8bcc8]" />
       </footer>
       <ModelEditor />

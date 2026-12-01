@@ -3,20 +3,24 @@ import { Line } from '@react-three/drei';
 import type { ArrayObject, KindOf, SpeakerModel } from '../../model/schema';
 import { layoutArray } from '../../geometry/arrayLayout';
 import { toEuler } from '../../geometry/orientation';
+import { DEG } from '../../geometry/vec';
 import { useResolveModel } from '../../store/library';
 import { useProject } from '../../store/project';
+import { useUi } from '../../store/ui';
 import { C, ROLE_COLORS } from '../colors';
 import { ObjectRoot, Outline, type ObjProps } from './common';
 import { CoverageFans } from './Coverage';
 import { cabinetGeometry } from './geometry';
+import { MeshCabinet } from './MeshCabinet';
 
 function useConeVisible(selected: boolean): { visible: boolean; length: number } {
   const mode = useProject((s) => s.project?.settings.coneMode ?? 'selected');
   const length = useProject((s) => s.project?.settings.coneLength ?? 15);
-  return { visible: mode === 'all' || (mode === 'selected' && selected), length };
+  const advanced = useUi((s) => s.mode === 'advanced');
+  return { visible: advanced && (mode === 'all' || (mode === 'selected' && selected)), length };
 }
 
-function Cabinet({ m, color, selected, hovered, muted }: { m: SpeakerModel; color: string; selected: boolean; hovered: boolean; muted: boolean }) {
+function BoxCabinet({ m, color, selected, hovered, muted }: { m: SpeakerModel; color: string; selected: boolean; hovered: boolean; muted: boolean }) {
   const geo = cabinetGeometry(m.width, m.height, m.depth, m.shape);
   return (
     <group>
@@ -33,6 +37,24 @@ function Cabinet({ m, color, selected, hovered, muted }: { m: SpeakerModel; colo
       <mesh position={[0, m.height / 2 - Math.min(0.03, m.height * 0.06), m.depth / 2 + 0.004]} raycast={() => null}>
         <planeGeometry args={[m.width * 0.9, Math.min(0.025, m.height * 0.06)]} />
         <meshBasicMaterial color={color} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Cabinet: the model's 3D file if it has one, otherwise the parametric box. */
+function Cabinet(props: { m: SpeakerModel; color: string; selected: boolean; hovered: boolean; muted: boolean }) {
+  const { m, selected, hovered } = props;
+  const box = <BoxCabinet {...props} />;
+  if (!m.mesh) return box;
+  return (
+    <group>
+      <MeshCabinet m={{ ...m, mesh: m.mesh }} fallback={box} />
+      {/* invisible hit/outline box around the mesh */}
+      <mesh>
+        <boxGeometry args={[m.width, m.height, m.depth]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        {(selected || hovered) && <Outline selected={selected} hovered={hovered} />}
       </mesh>
     </group>
   );
@@ -61,7 +83,11 @@ export function SpeakerView({ o, selected }: ObjProps<KindOf<'speaker'>>) {
         ) : (
           <>
             <Cabinet m={m} color={color} selected={selected} hovered={hovered} muted={o.muted} />
-            {cone.visible && !o.muted && m.directivity === 'wide' && <CoverageFans h={m.coverageH} v={m.coverageV} length={cone.length} color={color} origin={[0, 0, m.depth / 2]} />}
+            {cone.visible && !o.muted && m.directivity === 'wide' && (
+              <group position={[0, 0, m.depth / 2]} rotation-x={-(m.axisTilt ?? 0) * DEG}>
+                <CoverageFans h={m.coverageH} v={m.coverageV} length={cone.length} color={color} />
+              </group>
+            )}
             {cone.visible && !o.muted && m.directivity === 'cardioid' && <CoverageFans h={180} v={180} length={Math.min(cone.length, 6)} color={color} origin={[0, 0, m.depth / 2]} opacity={0.06} />}
           </>
         )

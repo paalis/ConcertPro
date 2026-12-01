@@ -81,3 +81,23 @@ export async function loadUserLibrary(): Promise<SpeakerModel[]> {
 export async function saveUserLibrary(models: SpeakerModel[]): Promise<void> {
   await set(K_LIBRARY, models, db());
 }
+
+// ---------- binary assets (user-uploaded 3D models) ----------
+
+const kAsset = (id: string) => `cp:asset:${id}`;
+
+async function sha256Hex(buf: ArrayBuffer): Promise<string> {
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Store a file locally; returns a content-addressed id (same file → same id). */
+export async function putAsset(blob: Blob): Promise<string> {
+  const id = await sha256Hex(await blob.arrayBuffer());
+  await set(kAsset(id), blob, db());
+  return id;
+}
+
+export async function getAsset(id: string): Promise<Blob | null> {
+  return (await get<Blob>(kAsset(id), db())) ?? null;
+}

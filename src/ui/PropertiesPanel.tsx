@@ -10,7 +10,8 @@ import { aimAt } from '../geometry/orientation';
 import { layoutArray, normaliseSplays } from '../geometry/arrayLayout';
 import { clean } from '../geometry/vec';
 import { useProject } from '../store/project';
-import { useLibrary, useResolveModel } from '../store/library';
+import { resolveModelNow, useLibrary, useResolveModel } from '../store/library';
+import { useUi } from '../store/ui';
 import { Checkbox, NumberField, Row, Section, Select, TextField } from './controls';
 import { KIND_ICONS } from './icons';
 
@@ -155,7 +156,7 @@ function SingleProps({ o }: { o: SceneObject }) {
             />
           )}
         </div>
-        {(o.kind === 'speaker' || o.kind === 'array') && <AimButton o={o} />}
+        {(o.kind === 'speaker' || o.kind === 'array') && <AdvancedOnly><AimButton o={o} /></AdvancedOnly>}
       </Section>
       <Section title={`${t.props.visible} / ${t.props.locked}`}>
         <div className="flex gap-4">
@@ -180,9 +181,10 @@ function AimButton({ o }: { o: KindOf<'speaker'> | ArrayObject }) {
       onClick={() => {
         const target: Vec3 = [listener.position[0], listener.position[1] + listener.earHeight, listener.position[2]];
         const a = aimAt(o.position, target);
+        const axisTilt = o.kind === 'speaker' ? (resolveModelNow(o.modelId)?.axisTilt ?? 0) : 0;
         useProject.getState().updateObject(o.id, (d) => {
           d.rotation.yaw = clean(a.yaw, 1);
-          if (o.kind === 'speaker') d.rotation.tilt = clean(a.tilt, 1);
+          if (o.kind === 'speaker') d.rotation.tilt = clean(a.tilt - axisTilt, 1);
         });
       }}
     >
@@ -332,6 +334,7 @@ function AudioProps({ o }: { o: KindOf<'speaker'> | ArrayObject }) {
             </span>
           </div>
         )}
+        <AdvancedOnly>
         <Row label={t.props.role}>
           <Select value={o.role} onChange={(v) => update((d) => void (d.role = v))} options={SPEAKER_ROLES.map((r) => ({ value: r, label: t.roles[r] }))} />
         </Row>
@@ -342,6 +345,7 @@ function AudioProps({ o }: { o: KindOf<'speaker'> | ArrayObject }) {
           <NumberField value={o.delayMs} step={0.1} decimals={2} min={0} max={2000} onChange={(v) => update((d) => void (d.delayMs = v))} prefix="ms" />
         </Row>
         <Checkbox checked={o.muted} label={t.props.muted} onChange={(v) => update((d) => void (d.muted = v))} />
+        </AdvancedOnly>
       </Section>
       {o.kind === 'array' && model && <ArrayProps o={o} model={model} />}
     </>
@@ -401,6 +405,7 @@ function ArrayProps({ o, model }: { o: ArrayObject; model: SpeakerModel }) {
       <Row label={t.props.setAllSplays}>
         <NumberField value={o.splays[0] ?? 0} step={0.5} decimals={1} min={0} max={20} onChange={(v) => update((d) => void (d.splays = d.splays.map(() => v)))} suffix="°" />
       </Row>
+      <SplayDetails>
       <div className="mt-1 grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1">
         {modules.map((m, i) => (
           <div key={i} className="contents">
@@ -433,6 +438,25 @@ function ArrayProps({ o, model }: { o: ArrayObject; model: SpeakerModel }) {
           {t.props.height}: {fmt(highest - lowest, 2)} m
         </span>
       </div>
+      </SplayDetails>
     </Section>
+  );
+}
+
+function AdvancedOnly({ children }: { children: React.ReactNode }) {
+  const advanced = useUi((s) => s.mode === 'advanced');
+  return advanced ? <>{children}</> : null;
+}
+
+/** Splay table: always open in advanced mode, collapsed by default in simple mode. */
+function SplayDetails({ children }: { children: React.ReactNode }) {
+  const t = useT();
+  const advanced = useUi((s) => s.mode === 'advanced');
+  if (advanced) return <>{children}</>;
+  return (
+    <details className="group">
+      <summary className="cursor-pointer text-[11.5px] text-dim select-none hover:text-fg">{t.props.splays}</summary>
+      {children}
+    </details>
   );
 }

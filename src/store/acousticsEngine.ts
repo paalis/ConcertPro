@@ -22,8 +22,12 @@ function inputsFor(p: Project): Omit<WorkerRequest, 'id'> {
  * Runs the heatmap computation off the main thread. Only the latest request
  * matters: while the worker is busy, newer inputs replace the pending one.
  */
-export function useAcousticsEngine(): void {
+export function useAcousticsEngine(enabled = true): void {
   useEffect(() => {
+    if (!enabled) {
+      useResults.getState().clear();
+      return;
+    }
     let worker: Worker | null = null;
     try {
       worker = new Worker(new URL('../acoustics/worker.ts', import.meta.url), { type: 'module' });
@@ -93,5 +97,5 @@ export function useAcousticsEngine(): void {
       clearTimeout(timer);
       worker?.terminate();
     };
-  }, []);
+  }, [enabled]);
 }

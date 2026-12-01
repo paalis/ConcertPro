@@ -15,6 +15,7 @@ import { IconButton } from './controls';
 export function LibraryPanel() {
   const t = useT();
   const userModels = useLibrary((s) => s.userModels);
+  const advanced = useUi((s) => s.mode === 'advanced');
   const [q, setQ] = useState('');
 
   const elements = [
@@ -25,8 +26,12 @@ export function LibraryPanel() {
     { label: t.kinds.stand, kind: 'stand' as const },
     { label: t.kinds.foh, kind: 'foh' as const },
     { label: t.kinds.stagebox, kind: 'stagebox' as const },
-    { label: t.defaultNames.audience, kind: 'audience' as const },
-    { label: t.defaultNames.listener, kind: 'listener' as const },
+    ...(advanced
+      ? [
+          { label: t.defaultNames.audience, kind: 'audience' as const },
+          { label: t.defaultNames.listener, kind: 'listener' as const },
+        ]
+      : []),
   ];
 
   const filter = (m: SpeakerModel) => !q || `${m.name} ${m.manufacturer} ${t.categories[m.category]}`.toLowerCase().includes(q.toLowerCase());
@@ -57,6 +62,14 @@ export function LibraryPanel() {
       const res = await fetch('/models/petors-anleggsregister.json');
       const file = ModelLibraryFileSchema.parse(await res.json());
       useLibrary.getState().merge(file.models, false);
+      // Already imported earlier: add the shipped 3D model / axis tilt if the user's copy lacks them.
+      for (const m of file.models) {
+        const mine = useLibrary.getState().userModels.find((u) => u.id === m.id);
+        if (!mine) continue;
+        const addMesh = !mine.mesh && m.mesh;
+        const addAxis = mine.axisTilt === undefined && m.axisTilt !== undefined;
+        if (addMesh || addAxis) useLibrary.getState().upsert({ ...mine, ...(addMesh ? { mesh: m.mesh } : {}), ...(addAxis ? { axisTilt: m.axisTilt } : {}) });
+      }
       const added = file.models.filter((m) => !userModels.some((u) => u.id === m.id)).length;
       useUi.getState().toast(t.library.petorsImported(added));
     } catch {
@@ -171,8 +184,9 @@ function ModelRow({ m }: { m: SpeakerModel }) {
     <div className="group -mx-1.5 rounded-[3px] px-1.5 py-1 hover:bg-panel-2">
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12px] text-fg" title={m.name}>
-            {m.name}
+          <div className="flex items-center gap-1.5 truncate text-[12px] text-fg" title={m.name}>
+            <span className="truncate">{m.name}</span>
+            {m.mesh && <span className="shrink-0 rounded-sm bg-accent-soft px-1 text-[9.5px] font-semibold text-accent">{t.library.has3d}</span>}
           </div>
           <div className="truncate text-[11px] text-mute tabular-nums">
             {m.manufacturer ? `${m.manufacturer} · ` : ''}

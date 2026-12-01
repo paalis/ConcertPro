@@ -6,6 +6,7 @@ import type { KindOf } from '../../model/schema';
 import { zoneToRgba } from '../../acoustics/colormap';
 import { fmt } from '../../i18n/format';
 import { useProject } from '../../store/project';
+import { useUi } from '../../store/ui';
 import { heatmapRange, useResults } from '../../store/results';
 import { C } from '../colors';
 import { ObjectRoot, type ObjProps } from './common';
@@ -56,7 +57,8 @@ function Heatmap({ zone }: { zone: KindOf<'audience'> }) {
 }
 
 export function AudienceView({ o, selected }: ObjProps<KindOf<'audience'>>) {
-  const heatmapVisible = useProject((s) => s.project?.settings.heatmapVisible ?? true);
+  const heatmapSetting = useProject((s) => s.project?.settings.heatmapVisible ?? true);
+  const heatmapVisible = useUi((s) => s.mode === 'advanced') && heatmapSetting;
   const hw = o.width / 2, hd = o.depth / 2;
   const outline: Array<[number, number, number]> = [[-hw, 0.02, -hd], [hw, 0.02, -hd], [hw, 0.02, hd], [-hw, 0.02, hd], [-hw, 0.02, -hd]];
   return (

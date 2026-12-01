@@ -22,6 +22,7 @@ export function ExportDialog() {
   const t = useT();
   const kind = useUi((s) => s.exportDialog);
   const view = useUi((s) => s.view);
+  const mode = useUi((s) => s.mode);
   const [res, setRes] = useState<Res>('2560x1440');
   const [camView, setCamView] = useState<CaptureView>('current');
   const [transparent, setTransparent] = useState(false);
@@ -49,7 +50,7 @@ export function ExportDialog() {
         downloadBlob(blob, projectFileName(p, 'png'));
       } else {
         const { buildPdfReport } = await import('../export/pdf');
-        const blob = await buildPdfReport(p, resolveModelNow);
+        const blob = await buildPdfReport(p, resolveModelNow, { acoustics: mode === 'advanced' });
         downloadBlob(blob, projectFileName(p, 'pdf'));
       }
       useUi.getState().toast(te.done);
@@ -100,9 +101,9 @@ export function ExportDialog() {
             <Checkbox checked={transparent} onChange={setTransparent} label={te.transparent} />
           </>
         ) : (
-          <p className="text-[12px] leading-relaxed text-dim">{te.pdfIncludes}</p>
+          <p className="text-[12px] leading-relaxed text-dim">{mode === 'advanced' ? te.pdfIncludes : te.pdfIncludesSimple}</p>
         )}
-        <p className="text-[11px] text-mute">{t.disclaimer}</p>
+        {mode === 'advanced' && <p className="text-[11px] text-mute">{t.disclaimer}</p>}
       </div>
     </Modal>
   );

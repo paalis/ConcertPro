@@ -65,7 +65,8 @@ export function spawnSpeaker(model: SpeakerModel, as: 'speaker' | 'flown' | 'gro
     const y = model.category === 'sub' || model.category === 'monitor' ? model.height / 2 : model.category === 'frontfill' ? 1.2 + model.height / 2 : 2.5;
     const z = model.category === 'monitor' ? -2 : model.category === 'frontfill' ? -0.3 : 0;
     o = createSpeaker(model, uniqueName(model.name), [0, y, z]);
-    if (model.category === 'monitor') o.rotation = { yaw: 180, tilt: 35, roll: 0 };
+    // Box-shaped monitors are tilted up; wedge models (axisTilt) sit flat and aim via their axis.
+    if (model.category === 'monitor') o.rotation = { yaw: 180, tilt: model.axisTilt ? 0 : 35, roll: 0 };
   } else if (as === 'flown') {
     o = createArray(model, uniqueName(t.defaultNames.array), [-8, 9, 0], 8, 'flown');
   } else {

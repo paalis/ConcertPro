@@ -67,8 +67,13 @@
       "coverageV": 50,
       "spl1m": 139,
       "directivity": "wide",
-      "notes": "Maximum Peak SPL 139 dB (musikk, halvrom, referert til 1 m). Dekning 50° symmetrisk. 688 × 409 × 584 mm, 108 lb (49 kg); frontvinkel 40°. Kilde: Meyer Sound, datablad i docs.meyersound.com/products/discontinued/mjf-212a_resources.zip (mjf-212a_ds_a2.pdf). Anleggsregisteret: «Meyer MJF-212A», 2 stk.",
-      "builtin": false
+      "notes": "Maximum Peak SPL 139 dB (musikk, halvrom, referert til 1 m). Dekning 50° symmetrisk. 688 × 409 × 584 mm, 108 lb (49 kg); frontvinkel 40°. Kilde: Meyer Sound, datablad i docs.meyersound.com/products/discontinued/mjf-212a_resources.zip (mjf-212a_ds_a2.pdf). Anleggsregisteret: «Meyer MJF-212A», 2 stk. 3D-modell: forenklet fra Meyers offisielle 3D-tegning (mjf-212a_3d.dwg) – kabinettprofil, front, sidebeslag og meier. Akseretning 40° (frontvinkel 40° i databladet; flaten heller 40° mot artisten når kassen står flatt).",
+      "builtin": false,
+      "mesh": {
+        "src": "/models/meshes/meyer-mjf-212a.glb",
+        "rotationY": 0
+      },
+      "axisTilt": 40
     },
     {
       "id": "petors-rcf-tt08a2",

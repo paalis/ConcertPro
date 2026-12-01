@@ -2,12 +2,14 @@ import { useT } from '../i18n';
 import { fmt } from '../i18n/format';
 import { speedOfSound } from '../acoustics/core';
 import { useProject } from '../store/project';
+import { useUi } from '../store/ui';
 import type { Room } from '../model/schema';
 import { Checkbox, NumberField, Row, Section, Segmented, TextField } from './controls';
 
 export function ProjectPanel() {
   const t = useT();
   const p = useProject((s) => s.project);
+  const advanced = useUi((s) => s.mode === 'advanced');
   if (!p) return null;
   const st = useProject.getState;
   const setRoom = (patch: Partial<{ width: number; depth: number; height: number; behindStage: number }>) =>
@@ -58,11 +60,13 @@ export function ProjectPanel() {
         <p className="text-[11px] leading-relaxed text-mute">{t.project.roomHint}</p>
       </Section>
 
+      {advanced && (
       <Section title={t.project.environment}>
         <Row label={t.project.temperature} hint={`${t.project.speedOfSound}: ${fmt(speedOfSound(p.environment.temperatureC), 1)} m/s`}>
           <NumberField value={p.environment.temperatureC} min={-40} max={60} step={1} decimals={1} onChange={(v) => st().edit((d) => void (d.environment.temperatureC = v))} />
         </Row>
       </Section>
+      )}
 
       <Section title={t.project.editor}>
         <Checkbox checked={p.settings.snapEnabled} label={t.toolbar.snap} onChange={(v) => st().updateSettings({ snapEnabled: v })} />
@@ -72,12 +76,15 @@ export function ProjectPanel() {
         <Row label={t.project.snapRotate}>
           <NumberField value={p.settings.snapRotate} min={0} step={0.5} decimals={1} onChange={(v) => st().updateSettings({ snapRotate: v })} />
         </Row>
+        {advanced && (
         <Row label={t.project.coneLength}>
           <NumberField value={p.settings.coneLength} min={1} step={1} decimals={0} onChange={(v) => st().updateSettings({ coneLength: v })} />
         </Row>
+        )}
         <Checkbox checked={p.settings.gridVisible} label={t.toolbar.grid} onChange={(v) => st().updateSettings({ gridVisible: v })} />
       </Section>
 
+      {advanced && (
       <Section title={t.project.acoustics}>
         <Row label={t.project.resolution}>
           <NumberField value={p.settings.heatmapResolution} min={0.1} max={5} step={0.1} onChange={(v) => st().updateSettings({ heatmapResolution: v })} />
@@ -86,6 +93,7 @@ export function ProjectPanel() {
           <NumberField value={p.settings.haasOffsetMs} min={0} max={100} step={1} decimals={1} onChange={(v) => st().updateSettings({ haasOffsetMs: v })} />
         </Row>
       </Section>
+      )}
     </div>
   );
 }

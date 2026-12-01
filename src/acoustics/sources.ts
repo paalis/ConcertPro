@@ -44,7 +44,7 @@ export function buildSources(objects: readonly SceneObject[], resolve: ModelReso
         name: o.name,
         objectName: o.name,
         origin: add(o.position, localToWorld(o.rotation, [0, 0, m.depth / 2])),
-        rotation: o.rotation,
+        rotation: m.axisTilt ? { ...o.rotation, tilt: o.rotation.tilt + m.axisTilt } : o.rotation,
         level1m: m.spl1m + o.gain,
         delayMs: o.delayMs,
         role: o.role,
