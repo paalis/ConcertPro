@@ -1,2 +1,6 @@
-/** Example project – filled in by milestone M6. */
-export async function openExample(): Promise<void> {}
+import { createExampleProject } from '../model/example';
+import { openProject } from '../store/session';
+
+export async function openExample(): Promise<void> {
+  await openProject(createExampleProject());
+}

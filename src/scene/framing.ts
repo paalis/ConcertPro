@@ -27,7 +27,7 @@ export function frameBox(view: ViewMode, box: Box3, aspect: number, fov = 45): F
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
       const dist = r / Math.sin(Math.min(vfov, hfov) / 2);
       const dir = new Vector3(0.62, 0.5, 1).normalize();
-      return { position: c.clone().addScaledVector(dir, dist * 0.92), target: c, up: new Vector3(0, 1, 0) };
+      return { position: c.clone().addScaledVector(dir, dist * 0.72), target: c, up: new Vector3(0, 1, 0) };
     }
   }
 }
