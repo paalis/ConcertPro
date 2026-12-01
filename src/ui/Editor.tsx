@@ -1,0 +1,93 @@
+import { lazy, Suspense } from 'react';
+import { useT } from '../i18n';
+import { useProject } from '../store/project';
+import { useUi, type LeftTab, type RightTab } from '../store/ui';
+import { useShortcuts } from './useShortcuts';
+import { TopBar, ViewSwitcher } from './TopBar';
+import { ObjectList } from './ObjectList';
+import { LibraryPanel } from './LibraryPanel';
+import { PropertiesPanel } from './PropertiesPanel';
+import { ProjectPanel } from './ProjectPanel';
+import { ResultsPanel } from './ResultsPanel';
+import { ModelEditor } from './ModelEditor';
+import { ExportDialog } from './ExportDialog';
+import { ShortcutsDialog } from './Overlays';
+
+const Viewport = lazy(() => import('../scene/Viewport').then((m) => ({ default: m.Viewport })));
+
+function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: ReadonlyArray<{ value: T; label: string }> }) {
+  return (
+    <div className="flex h-9 shrink-0 border-b border-line">
+      {tabs.map((tb) => (
+        <button
+          key={tb.value}
+          onClick={() => onChange(tb.value)}
+          className={`relative flex-1 text-[12px] font-medium transition-colors ${value === tb.value ? 'text-fg' : 'text-mute hover:text-dim'}`}
+        >
+          {tb.label}
+          {value === tb.value && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Editor() {
+  const t = useT();
+  useShortcuts();
+  const left = useUi((s) => s.leftTab);
+  const right = useUi((s) => s.rightTab);
+  const count = useProject((s) => s.project?.objects.length ?? 0);
+  const selCount = useProject((s) => s.selection.length);
+
+  return (
+    <div className="flex h-full flex-col">
+      <TopBar />
+      <div className="flex min-h-0 flex-1">
+        <aside className="flex w-[264px] shrink-0 flex-col border-r border-line bg-panel max-lg:w-[224px]">
+          <Tabs<LeftTab>
+            value={left}
+            onChange={(v) => useUi.getState().setLeftTab(v)}
+            tabs={[
+              { value: 'objects', label: `${t.tabs.objects} (${count})` },
+              { value: 'library', label: t.tabs.library },
+            ]}
+          />
+          {left === 'objects' ? <ObjectList /> : <LibraryPanel />}
+        </aside>
+
+        <main className="relative min-w-0 flex-1 bg-bg">
+          <Suspense fallback={<div className="grid h-full place-items-center text-mute">{t.misc.loading}</div>}>
+            <Viewport />
+          </Suspense>
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center p-2">
+            <ViewSwitcher />
+          </div>
+        </main>
+
+        <aside className="flex w-[312px] shrink-0 flex-col border-l border-line bg-panel max-lg:w-[272px]">
+          <Tabs<RightTab>
+            value={right}
+            onChange={(v) => useUi.getState().setRightTab(v)}
+            tabs={[
+              { value: 'properties', label: t.tabs.properties },
+              { value: 'results', label: t.tabs.results },
+              { value: 'project', label: t.tabs.project },
+            ]}
+          />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {right === 'properties' ? <PropertiesPanel /> : right === 'results' ? <ResultsPanel /> : <ProjectPanel />}
+          </div>
+        </aside>
+      </div>
+      <footer className="flex h-6 shrink-0 items-center gap-4 border-t border-line bg-panel px-3 text-[11px] text-mute">
+        <span className="tabular-nums">{t.misc.objects(count)}</span>
+        {selCount > 0 && <span className="text-dim tabular-nums">{t.misc.selected(selCount)}</span>}
+        <span className="ml-auto truncate">{t.disclaimer}</span>
+      </footer>
+      <ModelEditor />
+      <ExportDialog />
+      <ShortcutsDialog />
+    </div>
+  );
+}

@@ -166,7 +166,7 @@ export const SettingsSchema = z.object({
   snapRotate: num.min(0).default(1),
   snapEnabled: z.boolean().default(true),
   gridVisible: z.boolean().default(true),
-  conesVisible: z.boolean().default(true),
+  coneMode: z.enum(['off', 'selected', 'all']).default('selected'),
   coneLength: num.positive().default(15),
   heatmapVisible: z.boolean().default(true),
   heatmapResolution: num.min(0.1).max(5).default(0.5),
