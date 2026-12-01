@@ -3,6 +3,7 @@ import { useT } from '../i18n';
 import { useProject } from '../store/project';
 import { useUi, type LeftTab, type RightTab } from '../store/ui';
 import { useShortcuts } from './useShortcuts';
+import { useAcousticsEngine } from '../store/acousticsEngine';
 import { TopBar, ViewSwitcher } from './TopBar';
 import { ObjectList } from './ObjectList';
 import { LibraryPanel } from './LibraryPanel';
@@ -35,6 +36,7 @@ function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange:
 export function Editor() {
   const t = useT();
   useShortcuts();
+  useAcousticsEngine();
   const left = useUi((s) => s.leftTab);
   const right = useUi((s) => s.rightTab);
   const count = useProject((s) => s.project?.objects.length ?? 0);

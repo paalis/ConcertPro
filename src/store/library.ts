@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { create } from 'zustand';
 import type { SpeakerModel } from '../model/schema';
 import { BUILTIN_MODELS, resolveModel } from '../model/library';
@@ -68,7 +69,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 export function useResolveModel(): (id: string) => SpeakerModel | undefined {
   const projectModels = useProject((s) => s.project?.models);
   const userModels = useLibrary((s) => s.userModels);
-  return (id: string) => resolveModel(id, projectModels ?? [], userModels);
+  return useCallback((id: string) => resolveModel(id, projectModels ?? [], userModels), [projectModels, userModels]);
 }
 
 export function resolveModelNow(id: string): SpeakerModel | undefined {
