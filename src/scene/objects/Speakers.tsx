@@ -5,6 +5,7 @@ import { layoutArray } from '../../geometry/arrayLayout';
 import { toEuler } from '../../geometry/orientation';
 import { useResolveModel } from '../../store/library';
 import { useProject } from '../../store/project';
+import { useUi } from '../../store/ui';
 import { C, ROLE_COLORS } from '../colors';
 import { ObjectRoot, Outline, type ObjProps } from './common';
 import { CoverageFans } from './Coverage';
@@ -13,7 +14,8 @@ import { cabinetGeometry } from './geometry';
 function useConeVisible(selected: boolean): { visible: boolean; length: number } {
   const mode = useProject((s) => s.project?.settings.coneMode ?? 'selected');
   const length = useProject((s) => s.project?.settings.coneLength ?? 15);
-  return { visible: mode === 'all' || (mode === 'selected' && selected), length };
+  const advanced = useUi((s) => s.mode === 'advanced');
+  return { visible: advanced && (mode === 'all' || (mode === 'selected' && selected)), length };
 }
 
 function Cabinet({ m, color, selected, hovered, muted }: { m: SpeakerModel; color: string; selected: boolean; hovered: boolean; muted: boolean }) {

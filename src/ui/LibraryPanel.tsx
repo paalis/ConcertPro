@@ -15,6 +15,7 @@ import { IconButton } from './controls';
 export function LibraryPanel() {
   const t = useT();
   const userModels = useLibrary((s) => s.userModels);
+  const advanced = useUi((s) => s.mode === 'advanced');
   const [q, setQ] = useState('');
 
   const elements = [
@@ -25,8 +26,12 @@ export function LibraryPanel() {
     { label: t.kinds.stand, kind: 'stand' as const },
     { label: t.kinds.foh, kind: 'foh' as const },
     { label: t.kinds.stagebox, kind: 'stagebox' as const },
-    { label: t.defaultNames.audience, kind: 'audience' as const },
-    { label: t.defaultNames.listener, kind: 'listener' as const },
+    ...(advanced
+      ? [
+          { label: t.defaultNames.audience, kind: 'audience' as const },
+          { label: t.defaultNames.listener, kind: 'listener' as const },
+        ]
+      : []),
   ];
 
   const filter = (m: SpeakerModel) => !q || `${m.name} ${m.manufacturer} ${t.categories[m.category]}`.toLowerCase().includes(q.toLowerCase());

@@ -16,6 +16,7 @@ export function TopBar() {
   const canRedo = useProject((s) => s.history.future.length > 0 && !s.readOnly);
   const settings = useProject((s) => s.project?.settings);
   const mode = useUi((s) => s.transformMode);
+  const appMode = useUi((s) => s.mode);
   const saveState = useUi((s) => s.saveState);
   if (!settings) return null;
   const st = useProject.getState;
@@ -46,6 +47,17 @@ export function TopBar() {
         <Magnet size={14} />
       </IconButton>
       <div className="mx-1 h-5 w-px bg-line" />
+      <Segmented
+        value={appMode}
+        onChange={(m) => useUi.getState().setMode(m)}
+        options={[
+          { value: 'simple', label: t.mode.simple, title: t.mode.simpleHint },
+          { value: 'advanced', label: t.mode.advanced, title: t.mode.advancedHint },
+        ]}
+      />
+      {appMode === 'advanced' && (
+        <>
+      <div className="mx-1 h-5 w-px bg-line" />
       <span className="hidden items-center gap-1 text-[11px] text-mute lg:flex">
         <Cone size={13} /> {t.toolbar.cones}
       </span>
@@ -61,6 +73,8 @@ export function TopBar() {
       <IconButton title={t.toolbar.heatmap} active={settings.heatmapVisible} onClick={() => st().updateSettings({ heatmapVisible: !settings.heatmapVisible })}>
         <Layers size={14} /> <span className="hidden lg:inline">{t.toolbar.heatmap}</span>
       </IconButton>
+        </>
+      )}
 
       <div className="flex min-w-0 flex-1 items-baseline justify-center gap-2 px-3 whitespace-nowrap">
         <span className="truncate text-[12px] font-medium text-dim">{name}</span>

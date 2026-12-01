@@ -15,6 +15,12 @@ dekningskjegler, SPL-heatmap over publikumsområder, delay-tabell og PDF-rapport
 
 ## Funksjoner
 
+Appen har to moduser (bryter i toppmenyen, huskes per bruker):
+
+- **Enkel** (standard): 3D-plassering av høyttalere og scene-elementer, og en utstyrsliste med antall og vekt som oppdateres mens du jobber – «hva må vi ta med». PDF med plantegning, sidevisning, 3D-bilde og utstyrsliste.
+- **Avansert**: alt under, inkludert dekningskjegler, SPL-heatmap, resultater og delay-tabell.
+
+
 - **Rom:** innendørs (bredde × dybde × høyde) eller utendørs flate; mål kan endres når som helst.
 - **Scene-elementer:** scene/podier, truss, hengepunkter, stativ, FOH, stagebox, publikumsområder, lytteposisjoner.
 - **Utstyrsbibliotek:** generiske innebygde modeller + egne modeller (editor, import/eksport som JSON). Egne modeller bygges inn i prosjektfilen.

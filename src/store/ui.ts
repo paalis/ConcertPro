@@ -4,7 +4,18 @@ import type { SpeakerModel } from '../model/schema';
 export type ViewMode = 'perspective' | 'top' | 'side' | 'front';
 export type TransformMode = 'translate' | 'rotate';
 export type LeftTab = 'objects' | 'library';
-export type RightTab = 'properties' | 'results' | 'project';
+export type RightTab = 'properties' | 'results' | 'equipment' | 'project';
+/** simple: placement + equipment list; advanced: everything incl. acoustics. Per-user preference. */
+export type AppMode = 'simple' | 'advanced';
+
+const MODE_KEY = 'cp:mode';
+function loadMode(): AppMode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'advanced' ? 'advanced' : 'simple';
+  } catch {
+    return 'simple';
+  }
+}
 
 export interface Toast {
   id: number;
@@ -19,6 +30,8 @@ interface UiState {
   transformMode: TransformMode;
   leftTab: LeftTab;
   rightTab: RightTab;
+  mode: AppMode;
+  setMode(m: AppMode): void;
   modelEditor: { model: SpeakerModel; isNew: boolean } | null;
   exportDialog: 'png' | 'pdf' | null;
   shortcutsOpen: boolean;
@@ -49,6 +62,15 @@ export const useUi = create<UiState>()((set, get) => ({
   transformMode: 'translate',
   leftTab: 'objects',
   rightTab: 'properties',
+  mode: loadMode(),
+  setMode(mode) {
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      /* private mode: preference only lasts for this session */
+    }
+    set({ mode, rightTab: mode === 'simple' && get().rightTab === 'results' ? 'equipment' : get().rightTab });
+  },
   modelEditor: null,
   exportDialog: null,
   shortcutsOpen: false,

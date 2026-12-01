@@ -172,7 +172,8 @@ async function capture(view: 'perspective' | 'top' | 'side' | 'front', w: number
 }
 
 /** Build the project PDF report. Requires the 3D viewport to be mounted (for images). */
-export async function buildPdfReport(p: Project, resolve: ModelResolver): Promise<Blob> {
+/** `acoustics: false` (simple mode) leaves out acoustic results, the colour legend and the disclaimer. */
+export async function buildPdfReport(p: Project, resolve: ModelResolver, opts: { acoustics: boolean } = { acoustics: true }): Promise<Blob> {
   const t = strings();
   const r = t.report;
   const R = new Report(`${p.name}${p.location ? ` - ${p.location}` : ''}`, `ConcertPro - ${r.title}`);
@@ -206,11 +207,13 @@ export async function buildPdfReport(p: Project, resolve: ModelResolver): Promis
     y = R.wrapped(p.notes, M + 26, y, 80, 9);
   }
   // Disclaimer box
+  if (opts.acoustics) {
   R.doc.setFillColor(253, 246, 232);
   R.doc.setDrawColor(...ACCENT);
   R.doc.setLineWidth(0.3);
   R.doc.roundedRect(M, PAGE_H - M - 30, 110, 16, 1, 1, 'FD');
   R.wrapped(t.disclaimer, M + 4, PAGE_H - M - 23.5, 102, 9, [90, 60, 10]);
+  }
   if (persp) R.image(persp, M + 118, M + 10, PAGE_W - 2 * M - 118, (PAGE_W - 2 * M - 118) / 1.6);
 
   // ---- Plan ----
@@ -228,7 +231,7 @@ export async function buildPdfReport(p: Project, resolve: ModelResolver): Promis
       R.label(o.name, M + pt[0] * sx, R.y + pt[1] * sx);
     }
     R.y += h + 4;
-    drawLegend(R, p);
+    if (opts.acoustics) drawLegend(R, p);
   }
 
   // ---- Side ----
@@ -312,6 +315,7 @@ export async function buildPdfReport(p: Project, resolve: ModelResolver): Promis
   }
 
   // ---- Acoustics ----
+  if (opts.acoustics) {
   R.newPage(r.acoustics);
   R.wrapped(t.disclaimer, M, R.y, 240, 9, [140, 90, 10]);
   R.y += 6;
@@ -358,9 +362,10 @@ export async function buildPdfReport(p: Project, resolve: ModelResolver): Promis
     );
   }
   if (delays.length) R.wrapped(t.results.suggestionHint, M, R.y, 240, 8, DIM);
+  }
 
   const [logo, logoDark] = await Promise.all([rasterLogo(200).catch(() => null), rasterLogo(80, '#5d6472').catch(() => null)]);
-  R.finish(t.disclaimer, logo, logoDark);
+  R.finish(opts.acoustics ? t.disclaimer : '', logo, logoDark);
   return R.doc.output('blob');
 }
 
