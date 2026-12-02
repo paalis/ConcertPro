@@ -4,6 +4,7 @@ import type { Vec3 } from '../../model/schema';
 import type { KindOf } from '../../model/schema';
 import { C } from '../colors';
 import { ObjectRoot, Outline, type ObjProps } from './common';
+import { useUi } from '../../store/ui';
 
 export function PlatformView({ o, selected }: ObjProps<KindOf<'platform'>>) {
   return (
@@ -56,6 +57,7 @@ export function StageboxView({ o, selected }: ObjProps<KindOf<'stagebox'>>) {
 
 export function RigPointView({ o, selected }: ObjProps<KindOf<'rigpoint'>>) {
   const y = o.position[1];
+  const simple = useUi((s) => s.mode === 'simple');
   return (
     <ObjectRoot o={o} yawOnly>
       {(hovered) => (
@@ -64,7 +66,7 @@ export function RigPointView({ o, selected }: ObjProps<KindOf<'rigpoint'>>) {
             <octahedronGeometry args={[0.18]} />
             <meshStandardMaterial color={selected ? C.selected : hovered ? C.hover : '#d0d6de'} emissive="#3a3020" />
           </mesh>
-          {y > 0.05 && <Line points={[[0, 0, 0], [0, -y, 0]]} color="#59616d" lineWidth={1} dashed dashSize={0.25} gapSize={0.2} />}
+          {y > 0.05 && !simple && <Line points={[[0, 0, 0], [0, -y, 0]]} color="#59616d" lineWidth={1} dashed dashSize={0.25} gapSize={0.2} />}
         </group>
       )}
     </ObjectRoot>

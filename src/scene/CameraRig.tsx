@@ -12,6 +12,7 @@ import { frameBox, orthoZoom } from './framing';
 export function CameraRig() {
   const view = useUi((s) => s.view);
   const frameRequest = useUi((s) => s.frameRequest);
+  const appMode = useUi((s) => s.mode);
   const hasProject = useProject((s) => s.project !== null);
   const controls = useRef<OrbitControlsImpl>(null);
   const lastView = useRef(view);
@@ -23,7 +24,8 @@ export function CameraRig() {
     // "Frame" with a selection zooms to the selection (min 2 m), otherwise the whole scene.
     const sel = useProject.getState().selection;
     const picked = frameRequest > 0 ? p.objects.filter((o) => sel.includes(o.id) && o.visible) : [];
-    let box = sceneBounds(p);
+    const simple = useUi.getState().mode === 'simple';
+    let box = sceneBounds(p, simple);
     if (picked.length && lastView.current === view) {
       box = new Box3();
       for (const o of picked) box.union(objectBounds(o));
@@ -53,7 +55,7 @@ export function CameraRig() {
     invalidate();
     // Size changes should not re-frame; only explicit requests / view changes / project switch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, frameRequest, hasProject, camera]);
+  }, [view, frameRequest, hasProject, camera, appMode]);
 
   const ortho = view !== 'perspective';
   return (

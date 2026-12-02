@@ -44,10 +44,20 @@ export function objectBounds(o: SceneObject): Box3 {
   }
 }
 
-/** Bounds used to frame the camera: indoor room, or content (min 30 × 30 m) outdoors. */
-export function sceneBounds(p: Project): Box3 {
+/** Kinds only used for acoustics (hidden in simple mode). */
+export const ACOUSTIC_ONLY_KINDS = new Set(['audience', 'listener']);
+
+/**
+ * Bounds used to frame the camera: indoor room, or content outdoors.
+ * `equipmentOnly` (simple mode) ignores audience zones/listeners and frames the rig tightly.
+ */
+export function sceneBounds(p: Project, equipmentOnly = false): Box3 {
   const box = new Box3();
-  for (const o of p.objects) if (o.visible) box.union(objectBounds(o));
+  for (const o of p.objects) if (o.visible && !(equipmentOnly && ACOUSTIC_ONLY_KINDS.has(o.kind))) box.union(objectBounds(o));
+  if (equipmentOnly && !box.isEmpty()) {
+    const c = box.getCenter(new Vector3());
+    return box.union(new Box3(c.clone().sub(new Vector3(4, 1.5, 4)), c.clone().add(new Vector3(4, 1.5, 4))));
+  }
   if (p.room.type === 'indoor') {
     const { width, depth, height, behindStage } = p.room;
     box.union(new Box3(new Vector3(-width / 2, 0, -behindStage), new Vector3(width / 2, height, depth - behindStage)));

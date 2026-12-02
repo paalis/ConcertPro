@@ -122,6 +122,8 @@ export const nb = {
     heatmap: 'Heatmap',
     frame: 'Vis alt / valgte',
     grid: 'Rutenett',
+    handles: 'Håndtak',
+    handlesHint: 'Vis flytte-/rotasjonspiler. Uten håndtak drar du utstyret direkte langs gulvet; høyde og vinkel stilles i egenskapspanelet.',
     leftPanel: 'Vis/skjul venstre panel',
     rightPanel: 'Vis/skjul høyre panel',
   },

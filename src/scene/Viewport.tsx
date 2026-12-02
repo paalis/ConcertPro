@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useProject } from '../store/project';
+import { useUi } from '../store/ui';
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { CameraRig } from './CameraRig';
 import { RoomView } from './RoomView';
 import { ObjectView } from './ObjectView';
@@ -13,6 +15,7 @@ import { SceneExtras } from './SceneExtras';
 function SceneContents() {
   const project = useProject((s) => s.project);
   const selection = useProject((s) => s.selection);
+  const simple = useUi((s) => s.mode === 'simple');
   if (!project) return null;
   const sel = new Set(selection);
   return (
@@ -21,7 +24,8 @@ function SceneContents() {
       <hemisphereLight args={['#dfe6f0', '#20242a', 1.1]} />
       <directionalLight position={[20, 40, 30]} intensity={1.4} />
       <directionalLight position={[-30, 20, -10]} intensity={0.35} />
-      <RoomView room={project.room} grid={project.settings.gridVisible} />
+      <RoomView room={project.room} grid={project.settings.gridVisible} simple={simple} />
+      {simple && <ShowcaseLighting room={project.room} />}
       {project.objects.map((o) => (
         <ObjectView key={o.id} o={o} selected={sel.has(o.id)} />
       ))}
@@ -61,5 +65,31 @@ export function Viewport() {
         <SceneContents />
       </Canvas>
     </div>
+  );
+}
+
+/**
+ * Simple mode: studio-style reflections (generated locally, no HDR download)
+ * and soft contact shadows so the equipment reads as physical objects.
+ */
+function ShowcaseLighting({ room }: { room: { width: number; depth: number; behindStage: number } }) {
+  return (
+    <>
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 6, 6]} scale={[10, 4, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[-8, 3, -2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+        <Lightformer form="rect" intensity={0.8} position={[8, 3, -2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+        <Lightformer form="ring" intensity={0.6} position={[0, 10, 0]} scale={4} />
+      </Environment>
+      <ContactShadows
+        position={[0, 0.003, room.depth / 2 - room.behindStage]}
+        scale={[room.width, room.depth]}
+        resolution={1024}
+        far={12}
+        blur={2.4}
+        opacity={0.55}
+        color="#000000"
+      />
+    </>
   );
 }

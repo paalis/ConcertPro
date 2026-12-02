@@ -98,6 +98,7 @@ export function SpeakerView({ o, selected }: ObjProps<KindOf<'speaker'>>) {
 
 export function ArrayView({ o, selected }: ObjProps<ArrayObject>) {
   const resolve = useResolveModel();
+  const simple = useUi((s) => s.mode === 'simple');
   const m = resolve(o.modelId);
   const cone = useConeVisible(selected);
   const color = ROLE_COLORS[o.role];
@@ -120,7 +121,7 @@ export function ArrayView({ o, selected }: ObjProps<ArrayObject>) {
                   <boxGeometry args={[m.width * 1.05, 0.08, m.depth * 1.1]} />
                   <meshStandardMaterial color="#59606b" metalness={0.5} roughness={0.5} />
                 </mesh>
-                <Line points={[[0, 0.08, -m.depth / 2], [0, 0.9, -m.depth / 2]]} color="#7a828e" lineWidth={1} />
+                {!simple && <Line points={[[0, 0.08, -m.depth / 2], [0, 0.9, -m.depth / 2]]} color="#7a828e" lineWidth={1} />}
               </>
             )}
             {modules.map((p) => (

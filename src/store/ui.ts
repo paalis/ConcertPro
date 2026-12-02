@@ -32,6 +32,9 @@ interface UiState {
   rightTab: RightTab;
   mode: AppMode;
   setMode(m: AppMode): void;
+  /** Simple mode: show transform arrows (otherwise objects are dragged directly on the floor). */
+  handles: boolean;
+  setHandles(v: boolean): void;
   modelEditor: { model: SpeakerModel; isNew: boolean } | null;
   exportDialog: 'png' | 'pdf' | null;
   shortcutsOpen: boolean;
@@ -63,6 +66,8 @@ export const useUi = create<UiState>()((set, get) => ({
   leftTab: 'objects',
   rightTab: 'properties',
   mode: loadMode(),
+  handles: false,
+  setHandles: (handles) => set({ handles }),
   setMode(mode) {
     try {
       localStorage.setItem(MODE_KEY, mode);
